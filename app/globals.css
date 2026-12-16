@@ -1257,6 +1257,36 @@ select.input {
   visibility: visible;
 }
 
+.select-icons {
+  display: flex;
+  gap: 4px;
+}
+
+.select-box {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 5px;
+  color: var(--on-primary);
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+
+.select-box.on {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.card-more {
+  flex: none;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .select-empty {
   padding: 16px 10px;
   font-size: 14px;

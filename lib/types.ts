@@ -27,7 +27,10 @@ export type LinkItem = {
   note: string;
   tags: string[];
   /** Acceso (normalmente de una seccion de pagos) donde pagan este. */
+  /** Antiguo "Donde paga" (un solo acceso). Se lee como un enlace mas; ya no se escribe. */
   payoutId: string | null;
+  /** Otros accesos relacionados (por ejemplo Clipea con Whop). Se muestran en ambos lados. */
+  linkedIds?: string[];
   favorite: boolean;
   order: number;
   lastOpenedAt: number | null;

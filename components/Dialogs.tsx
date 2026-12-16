@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useData } from '@/lib/data';
 import { guessSpaceIcon, sectionIcon, SPACE_ICONS } from '@/lib/icons';
 import { Favicon } from './Favicon';
-import { Select, type SelectOption } from './Select';
+import { MultiSelect, Select, type SelectOption } from './Select';
+import { isPaymentSectionName, relatedIds } from '@/lib/links';
 import { SPACE_COLORS } from '@/lib/types';
 import { hostOf, isValidUrl, normalizeUrl, titleFromUrl } from '@/lib/util';
 import { Modal } from './Modal';
@@ -154,7 +155,7 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
   const [tags, setTags] = useState((l?.tags ?? []).join(', '));
   const [sectionId, setSectionId] = useState(l?.sectionId ?? d.sectionId);
   const [parentId, setParentId] = useState<string>(l?.parentId ?? d.parentId ?? '');
-  const [payoutId, setPayoutId] = useState<string>(l?.payoutId ?? '');
+  const [linked, setLinked] = useState<string[]>(() => (l ? relatedIds(l.id, data.links) : []));
   const [touched, setTouched] = useState(false);
 
   const hasChildren = !!l && data.links.some((x) => x.parentId === l.id);
@@ -162,7 +163,6 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
     () => data.links.filter((x) => x.sectionId === sectionId && !x.parentId && x.id !== l?.id),
     [data.links, sectionId, l?.id],
   );
-  const payouts = useMemo(() => data.links.filter((x) => !x.parentId && x.id !== l?.id), [data.links, l?.id]);
 
   const spaceOf = (id: string) => data.spaces.find((s) => s.id === id);
   const sectionName = (id: string) => data.sections.find((s) => s.id === id)?.name ?? '';
@@ -191,21 +191,19 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
 
   const parentOptions: SelectOption[] = [{ value: '', label: 'Ninguna' }, ...parents.map((p) => linkOption(p))];
 
-  // Primero los accesos de secciones de pagos; agrupados por espacio y seccion.
-  const isPaySection = (id: string) => /pago|cobro|banco|finan|dinero/i.test(sectionName(id));
-  const payoutOptions: SelectOption[] = [
-    { value: '', label: 'Ninguno' },
-    ...[...payouts]
-      .sort((a, b) => Number(isPaySection(b.sectionId)) - Number(isPaySection(a.sectionId)))
-      .sort((a, b) =>
-        isPaySection(a.sectionId) === isPaySection(b.sectionId)
-          ? `${spaceOf(a.spaceId)?.name}/${sectionName(a.sectionId)}`.localeCompare(
-              `${spaceOf(b.spaceId)?.name}/${sectionName(b.sectionId)}`,
-            )
-          : 0,
-      )
-      .map((p) => linkOption(p, `${spaceOf(p.spaceId)?.name ?? ''} / ${sectionName(p.sectionId)}`)),
-  ];
+  // Un acceso normal se enlaza con apps de pagos; una app de pagos, con las apps que le pagan.
+  const isPay = (secId: string) => isPaymentSectionName(sectionName(secId));
+  const thisIsPayment = isPay(sectionId);
+  const linkOptions: SelectOption[] = data.spaces.flatMap((sp) =>
+    data.sections
+      .filter((s) => s.spaceId === sp.id && isPaymentSectionName(s.name) !== thisIsPayment)
+      .flatMap((s) =>
+        data.links
+          .filter((x) => x.sectionId === s.id && x.id !== l?.id)
+          .map((x) => linkOption(x, `${sp.name} / ${s.name}`)),
+      ),
+  );
+  const linkLabel = thisIsPayment ? 'Apps que te pagan aquí' : 'Enlazar con pagos';
 
   const urlOk = isValidUrl(url);
   const ok = urlOk && title.trim().length > 0;
@@ -227,7 +225,8 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean),
-      payoutId: payoutId || null,
+      // Solo se guardan los que siguen siendo opciones validas para esta seccion.
+      linkedIds: linked.filter((v) => linkOptions.some((o) => o.value === v)),
     };
     onClose();
     if (l) await data.updateLink(l.id, fields);
@@ -292,8 +291,18 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
           />
         </div>
         <div className="field">
-          <span>Te pagan en</span>
-          <Select label="Te pagan en" value={payoutId} onChange={setPayoutId} options={payoutOptions} />
+          <span>{linkLabel}</span>
+          <MultiSelect
+            label={linkLabel}
+            values={linked}
+            onChange={setLinked}
+            options={linkOptions}
+            empty={
+              thisIsPayment
+                ? 'Aún no hay apps en otras secciones.'
+                : 'Aún no tienes apps de pagos. Crea una sección llamada Pagos y agrega ahí Whop, Strike, etc.'
+            }
+          />
         </div>
         <label className="field">
           <span>Etiquetas</span>
@@ -305,8 +314,10 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
           />
         </label>
         <p className="field-hint span-2">
-          <b>Te pagan en</b> enlaza este acceso con la plataforma donde recibes el dinero, por ejemplo Clipea con Whop.
-          Se muestra en la tarjeta junto al icono de billetera.
+          {thisIsPayment
+            ? 'Elige las apps que te pagan en esta plataforma, por ejemplo ElevenLabs y Kick en Strike.'
+            : 'Elige dónde recibes el dinero de esta app, por ejemplo Clipea en Whop. Puedes elegir varias.'}{' '}
+          El enlace se ve en las dos tarjetas.
         </p>
         <label className="field span-2">
           <span>Nota</span>

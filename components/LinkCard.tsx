@@ -1,6 +1,7 @@
 'use client';
 
-import { ChevronDown, CornerDownRight, Pencil, Star, Trash2, Wallet } from 'lucide-react';
+import { ChevronDown, CornerDownRight, Link2, Pencil, Star, Trash2, Wallet } from 'lucide-react';
+import { isPaymentSectionName, relatedIds } from '@/lib/links';
 import { useData } from '@/lib/data';
 import type { LinkItem } from '@/lib/types';
 import { hostOf } from '@/lib/util';
@@ -31,7 +32,7 @@ function CardBody({
   const ui = useUI();
   const { removeLink } = useActions();
   const children = data.links.filter((l) => l.parentId === link.id).length;
-  const payout = link.payoutId ? data.links.find((l) => l.id === link.payoutId) : null;
+  const related = relatedIds(link.id, data.links).map((rid) => data.links.find((l) => l.id === rid)!);
 
   const items: MenuItem[] = [
     {
@@ -79,10 +80,15 @@ function CardBody({
           <span className="card-title">{link.title}</span>
           <span className="card-sub">
             <span className="trunc">{link.account || hostOf(link.url)}</span>
-            {payout && (
-              <span className="card-tag" title={`Paga en ${payout.title}`}>
-                <Wallet size={12} />
-                {payout.title}
+            {related.length > 0 && (
+              <span className="card-tag" title={`Enlazado con ${related.map((r) => r.title).join(', ')}`}>
+                {related.some((r) => isPaymentSectionName(data.sections.find((s) => s.id === r.sectionId)?.name ?? '')) ? (
+                  <Wallet size={13} />
+                ) : (
+                  <Link2 size={13} />
+                )}
+                <span className="trunc">{related[0].title}</span>
+                {related.length > 1 && <span className="card-more">+{related.length - 1}</span>}
               </span>
             )}
             {context && (

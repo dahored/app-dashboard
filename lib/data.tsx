@@ -4,10 +4,11 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { useAuth } from './auth';
 import { createFirestoreBackend, createLocalBackend, type Backend, type Op } from './backend';
 import { SPACE_COLORS, type LinkItem, type Section, type Space } from './types';
+import { ownLinked } from './links';
 import { uid } from './util';
 
 export type LinkInput = Pick<LinkItem, 'spaceId' | 'sectionId' | 'parentId' | 'title' | 'url'> &
-  Partial<Pick<LinkItem, 'account' | 'note' | 'tags' | 'payoutId' | 'favorite'>>;
+  Partial<Pick<LinkItem, 'account' | 'note' | 'tags' | 'linkedIds' | 'favorite'>>;
 
 type Data = {
   ready: boolean;
@@ -155,7 +156,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
               account: it.account ?? '',
               note: it.note ?? '',
               tags: it.tags ?? [],
-              payoutId: it.payoutId ?? null,
+              payoutId: null,
+              linkedIds: it.linkedIds ?? [],
               favorite: it.favorite ?? false,
               order: base[key]++,
               lastOpenedAt: null,
@@ -167,6 +169,17 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       },
       updateLink(id, patch) {
         const ops: Op[] = [{ type: 'update', col: 'links', id, data: patch }];
+        // Los enlaces se ven en ambos lados: si se quita uno que venia del otro acceso, se quita alla.
+        if (patch.linkedIds) {
+          const keep = new Set(patch.linkedIds);
+          ops[0] = { type: 'update', col: 'links', id, data: { ...patch, payoutId: null } };
+          for (const x of links) {
+            const own = ownLinked(x);
+            if (x.id !== id && own.includes(id) && !keep.has(x.id)) {
+              ops.push({ type: 'update', col: 'links', id: x.id, data: { linkedIds: own.filter((i) => i !== id), payoutId: null } });
+            }
+          }
+        }
         // Si el acceso cambia de seccion, sus subcuentas van con el.
         if (patch.sectionId || patch.spaceId) {
           for (const c of links.filter((l) => l.parentId === id)) {
@@ -184,8 +197,13 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         write([
           ...links.filter((l) => l.parentId === id).map((l) => ({ type: 'delete' as const, col: 'links' as const, id: l.id })),
           ...links
-            .filter((l) => l.payoutId === id)
-            .map((l) => ({ type: 'update' as const, col: 'links' as const, id: l.id, data: { payoutId: null } })),
+            .filter((l) => l.id !== id && ownLinked(l).includes(id))
+            .map((l) => ({
+              type: 'update' as const,
+              col: 'links' as const,
+              id: l.id,
+              data: { linkedIds: ownLinked(l).filter((i) => i !== id), payoutId: null },
+            })),
           { type: 'delete', col: 'links', id },
         ]),
       reorderLinks: (ids) =>
