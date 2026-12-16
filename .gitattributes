@@ -1,0 +1,2 @@
+# Mismos saltos de linea en Windows y dentro de Docker, para que el pull automatico no vea cambios falsos.
+* text=auto eol=lf

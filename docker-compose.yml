@@ -20,12 +20,29 @@ services:
       - .:/app
       - node_modules:/app/node_modules
       - next_cache:/app/.next
-    # Instala dependencias solo si package-lock.json cambio, y arranca.
+    # Instala dependencias si package-lock.json cambio y arranca. Si el archivo
+    # cambia despues (por un pull), el contenedor se reinicia solo para instalarlas.
     command: >
-      sh -c 'h=$$(md5sum package-lock.json | cut -d" " -f1);
-      if [ "$$h" != "$$(cat node_modules/.lock-hash 2>/dev/null)" ]; then
-      npm install --no-audit --no-fund && echo "$$h" > node_modules/.lock-hash; fi;
-      exec npx next dev --webpack -H 0.0.0.0 -p 3000'
+      sh -c 'h() { md5sum package-lock.json | cut -d" " -f1; };
+      if [ "$$(h)" != "$$(cat node_modules/.lock-hash 2>/dev/null)" ]; then
+      npm install --no-audit --no-fund && h > node_modules/.lock-hash; fi;
+      npx next dev --webpack -H 0.0.0.0 -p 3000 &
+      while sleep 30; do
+      [ "$$(h)" = "$$(cat node_modules/.lock-hash 2>/dev/null)" ] || exit 0;
+      kill -0 $$! 2>/dev/null || exit 1; done'
+
+  # Trae los cambios de GitHub cada 5 minutos (PULL_INTERVAL, en segundos).
+  updater:
+    image: alpine/git
+    container_name: app-dashboard-updater
+    restart: unless-stopped
+    volumes:
+      - .:/repo
+    environment:
+      PULL_INTERVAL: ${PULL_INTERVAL:-300}
+    entrypoint: ["sh", "-c"]
+    command:
+      - 'while true; do git -c safe.directory=/repo -c core.filemode=false -C /repo pull --ff-only 2>&1 | tail -n 2; sleep $$PULL_INTERVAL; done'
 
 volumes:
   node_modules:

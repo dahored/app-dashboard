@@ -22,11 +22,15 @@ Para detenerlo: `docker compose down`
 
 ## Actualizar
 
-El contenedor corre el código de esta carpeta, así que no hay que reconstruir nada:
+No hay que hacer nada: un segundo contenedor (`app-dashboard-updater`) hace `git pull` cada 5 minutos
+y la app aplica los cambios sola. Si el pull trae dependencias nuevas, la app se reinicia sola para instalarlas.
 
-- **Al hacer `git pull`**: los cambios se aplican solos en unos segundos. Recarga la página.
-- **Al iniciar Docker**: el contenedor arranca solo con lo último que haya en la carpeta.
-- Si el pull cambió dependencias (`package-lock.json`) o cambiaste `.env`: `docker compose up -d --force-recreate`
+- Para traer los cambios ya: `git pull` en la carpeta, o reinicia `app-dashboard-updater`.
+- Para cambiar el intervalo: `PULL_INTERVAL` (en segundos) en `.env`.
+- Si cambiaste `.env`: `docker compose up -d`
+- El pull automático solo avanza si no hay cambios locales en conflicto. Si editas archivos en la carpeta
+  y dejan de llegar actualizaciones, revisa `docker logs app-dashboard-updater`.
+- Si vuelves privado el repositorio, el pull automático necesita credenciales y dejará de funcionar tal como está.
 
 ## Conectar Firebase (una sola vez)
 
