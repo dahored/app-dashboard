@@ -615,8 +615,14 @@ kbd {
 /* Columnas fijas por ancho de pantalla: todas las tarjetas de una fila miden lo mismo. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
+}
+
+@media (max-width: 1360px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* Sin relleno lateral: las subcuentas caen en las mismas columnas que el grid de arriba. */
