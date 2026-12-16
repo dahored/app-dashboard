@@ -1,0 +1,115 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Search } from 'lucide-react';
+import { useData } from '@/lib/data';
+import { hostOf } from '@/lib/util';
+import { Favicon } from './Favicon';
+import { useUI } from './ui';
+
+type Result =
+  | { kind: 'link'; id: string; title: string; sub: string; url: string }
+  | { kind: 'space'; id: string; title: string; sub: string; color: string };
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+
+export function CommandPalette() {
+  const { setPaletteOpen } = useUI();
+  const data = useData();
+  const router = useRouter();
+  const [q, setQ] = useState('');
+  const [active, setActive] = useState(0);
+  const list = useRef<HTMLDivElement>(null);
+  const close = () => setPaletteOpen(false);
+
+  const results = useMemo<Result[]>(() => {
+    const query = norm(q.trim());
+    const spaceName = (id: string) => data.spaces.find((s) => s.id === id)?.name ?? '';
+    const sectionName = (id: string) => data.sections.find((s) => s.id === id)?.name ?? '';
+    const links: Result[] = data.links
+      .filter((l) => !query || norm([l.title, l.url, l.account, l.tags.join(' '), l.note].join(' ')).includes(query))
+      .sort((a, b) => (b.lastOpenedAt ?? 0) - (a.lastOpenedAt ?? 0))
+      .slice(0, 30)
+      .map((l) => ({
+        kind: 'link',
+        id: l.id,
+        title: l.title,
+        url: l.url,
+        sub: [l.account || hostOf(l.url), `${spaceName(l.spaceId)} / ${sectionName(l.sectionId)}`].join(' · '),
+      }));
+    const spaces: Result[] = data.spaces
+      .filter((s) => !query || norm(s.name).includes(query))
+      .map((s) => ({ kind: 'space', id: s.id, title: s.name, sub: 'Espacio', color: s.color }));
+    return query ? [...links, ...spaces] : [...spaces, ...links];
+  }, [q, data.links, data.spaces, data.sections]);
+
+  useEffect(() => setActive(0), [q]);
+  useEffect(() => {
+    list.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
+
+  const run = (r: Result | undefined) => {
+    if (!r) return;
+    close();
+    if (r.kind === 'space') router.push(`/s/${r.id}`);
+    else {
+      window.open(r.url, '_blank', 'noopener,noreferrer');
+      data.touchLinks([r.id]);
+    }
+  };
+
+  return (
+    <div className="overlay top" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+      <div className="palette" role="dialog" aria-modal="true" aria-label="Buscar">
+        <div className="palette-input">
+          <Search size={16} />
+          <input
+            autoFocus
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar accesos, cuentas o espacios"
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setActive((a) => Math.min(a + 1, results.length - 1));
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActive((a) => Math.max(a - 1, 0));
+              } else if (e.key === 'Enter') {
+                e.preventDefault();
+                run(results[active]);
+              } else if (e.key === 'Escape') close();
+            }}
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div className="palette-list" ref={list}>
+          {results.length === 0 && <p className="palette-empty">Sin resultados para “{q}”.</p>}
+          {results.map((r, i) => (
+            <button
+              key={`${r.kind}-${r.id}`}
+              type="button"
+              className="palette-row"
+              data-active={i === active}
+              onMouseMove={() => setActive(i)}
+              onClick={() => run(r)}
+            >
+              {r.kind === 'link' ? (
+                <Favicon url={r.url} title={r.title} size={20} />
+              ) : (
+                <span className="dot" style={{ background: r.color }} />
+              )}
+              <span className="palette-title">{r.title}</span>
+              <span className="palette-sub">{r.sub}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

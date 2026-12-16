@@ -1,0 +1,327 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useData } from '@/lib/data';
+import { SPACE_COLORS } from '@/lib/types';
+import { isValidUrl, normalizeUrl, titleFromUrl } from '@/lib/util';
+import { Modal } from './Modal';
+import { useUI, type Dialog } from './ui';
+
+type Of<T extends Dialog['type']> = Extract<Dialog, { type: T }>;
+
+function Footer({ onClose, label, disabled }: { onClose: () => void; label: string; disabled?: boolean }) {
+  return (
+    <>
+      <button type="button" className="btn" onClick={onClose}>
+        Cancelar
+      </button>
+      <button type="submit" className="btn primary" disabled={disabled}>
+        {label}
+      </button>
+    </>
+  );
+}
+
+function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
+  const data = useData();
+  const router = useRouter();
+  const [name, setName] = useState(d.space?.name ?? '');
+  const [color, setColor] = useState(d.space?.color ?? SPACE_COLORS[1]);
+  const ok = name.trim().length > 0;
+  const submit = async () => {
+    if (!ok) return;
+    onClose();
+    if (d.space) await data.updateSpace(d.space.id, { name: name.trim(), color });
+    else router.push(`/s/${await data.createSpace(name.trim(), color)}`);
+  };
+  return (
+    <Modal
+      title={d.space ? 'Editar espacio' : 'Nuevo espacio'}
+      onClose={onClose}
+      onSubmit={submit}
+      footer={<Footer onClose={onClose} label={d.space ? 'Guardar' : 'Crear espacio'} disabled={!ok} />}
+    >
+      <label className="field">
+        <span>Nombre</span>
+        <input
+          className="input"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Clipping, Streaming, Finanzas…"
+          maxLength={40}
+          autoFocus
+        />
+      </label>
+      <div className="field">
+        <span>Color</span>
+        <div className="swatches" role="radiogroup" aria-label="Color">
+          {SPACE_COLORS.map((c) => (
+            <button
+              key={c}
+              type="button"
+              role="radio"
+              aria-checked={c === color}
+              aria-label={c}
+              className={`swatch${c === color ? ' on' : ''}`}
+              style={{ background: c }}
+              onClick={() => setColor(c)}
+            />
+          ))}
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function SectionDialog({ d, onClose }: { d: Of<'section'>; onClose: () => void }) {
+  const data = useData();
+  const [name, setName] = useState(d.section?.name ?? '');
+  const ok = name.trim().length > 0;
+  const submit = async () => {
+    if (!ok) return;
+    onClose();
+    if (d.section) await data.updateSection(d.section.id, name.trim());
+    else await data.createSection(d.spaceId, name.trim());
+  };
+  return (
+    <Modal
+      title={d.section ? 'Renombrar sección' : 'Nueva sección'}
+      onClose={onClose}
+      onSubmit={submit}
+      footer={<Footer onClose={onClose} label={d.section ? 'Guardar' : 'Crear sección'} disabled={!ok} />}
+    >
+      <label className="field">
+        <span>Nombre</span>
+        <input
+          className="input"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Plataformas, Pagos, Cuentas…"
+          maxLength={40}
+          autoFocus
+        />
+      </label>
+    </Modal>
+  );
+}
+
+function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
+  const data = useData();
+  const l = d.link;
+  const [title, setTitle] = useState(l?.title ?? '');
+  const [url, setUrl] = useState(l?.url ?? '');
+  const [account, setAccount] = useState(l?.account ?? '');
+  const [note, setNote] = useState(l?.note ?? '');
+  const [tags, setTags] = useState((l?.tags ?? []).join(', '));
+  const [sectionId, setSectionId] = useState(l?.sectionId ?? d.sectionId);
+  const [parentId, setParentId] = useState<string>(l?.parentId ?? d.parentId ?? '');
+  const [payoutId, setPayoutId] = useState<string>(l?.payoutId ?? '');
+  const [touched, setTouched] = useState(false);
+
+  const spaceName = (id: string) => data.spaces.find((s) => s.id === id)?.name ?? '';
+  const hasChildren = !!l && data.links.some((x) => x.parentId === l.id);
+  const parents = useMemo(
+    () => data.links.filter((x) => x.sectionId === sectionId && !x.parentId && x.id !== l?.id),
+    [data.links, sectionId, l?.id],
+  );
+  const payouts = useMemo(() => data.links.filter((x) => !x.parentId && x.id !== l?.id), [data.links, l?.id]);
+
+  const urlOk = isValidUrl(url);
+  const ok = urlOk && title.trim().length > 0;
+
+  const submit = async () => {
+    setTouched(true);
+    if (!ok) return;
+    const section = data.sections.find((s) => s.id === sectionId);
+    if (!section) return;
+    const fields = {
+      spaceId: section.spaceId,
+      sectionId,
+      parentId: parents.some((p) => p.id === parentId) ? parentId : null,
+      title: title.trim(),
+      url: normalizeUrl(url),
+      account: account.trim(),
+      note: note.trim(),
+      tags: tags
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean),
+      payoutId: payoutId || null,
+    };
+    onClose();
+    if (l) await data.updateLink(l.id, fields);
+    else await data.createLinks([fields]);
+  };
+
+  return (
+    <Modal
+      title={l ? 'Editar acceso' : d.parentId ? 'Nueva subcuenta' : 'Nuevo acceso'}
+      width={560}
+      onClose={onClose}
+      onSubmit={submit}
+      footer={<Footer onClose={onClose} label={l ? 'Guardar' : 'Agregar'} />}
+    >
+      <div className="form-grid">
+        <label className="field span-2">
+          <span>Enlace</span>
+          <input
+            className={`input${touched && !urlOk ? ' invalid' : ''}`}
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            onBlur={() => {
+              if (!title.trim() && isValidUrl(url)) setTitle(titleFromUrl(normalizeUrl(url)));
+            }}
+            placeholder="https://…"
+            inputMode="url"
+            autoFocus
+          />
+          {touched && !urlOk && <em>Escribe un enlace válido, por ejemplo whop.com</em>}
+        </label>
+        <label className="field">
+          <span>Nombre</span>
+          <input
+            className={`input${touched && !title.trim() ? ' invalid' : ''}`}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={60}
+          />
+        </label>
+        <label className="field">
+          <span>Cuenta o usuario</span>
+          <input
+            className="input"
+            value={account}
+            onChange={(e) => setAccount(e.target.value)}
+            placeholder="@usuario (opcional)"
+            maxLength={60}
+          />
+        </label>
+        <label className="field">
+          <span>Sección</span>
+          <select className="input" value={sectionId} onChange={(e) => setSectionId(e.target.value)}>
+            {data.sections.map((s) => (
+              <option key={s.id} value={s.id}>
+                {spaceName(s.spaceId)} / {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Subcuenta de</span>
+          <select
+            className="input"
+            value={parentId}
+            onChange={(e) => setParentId(e.target.value)}
+            disabled={hasChildren || !parents.length}
+          >
+            <option value="">Ninguna</option>
+            {parents.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Dónde paga</span>
+          <select className="input" value={payoutId} onChange={(e) => setPayoutId(e.target.value)}>
+            <option value="">Sin definir</option>
+            {payouts.map((p) => (
+              <option key={p.id} value={p.id}>
+                {spaceName(p.spaceId)} / {p.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Etiquetas</span>
+          <input
+            className="input"
+            value={tags}
+            onChange={(e) => setTags(e.target.value)}
+            placeholder="separadas por coma"
+          />
+        </label>
+        <label className="field span-2">
+          <span>Nota</span>
+          <textarea
+            className="input"
+            rows={2}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Opcional. No guardes contraseñas aquí."
+            maxLength={300}
+          />
+        </label>
+      </div>
+    </Modal>
+  );
+}
+
+function ImportDialog({ d, onClose }: { d: Of<'import'>; onClose: () => void }) {
+  const data = useData();
+  const [text, setText] = useState('');
+  const parsed = useMemo(
+    () =>
+      text
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const i = line.lastIndexOf('|');
+          const rawUrl = (i >= 0 ? line.slice(i + 1) : line).trim();
+          const name = i >= 0 ? line.slice(0, i).trim() : '';
+          return isValidUrl(rawUrl)
+            ? { title: name || titleFromUrl(normalizeUrl(rawUrl)), url: normalizeUrl(rawUrl) }
+            : null;
+        }),
+    [text],
+  );
+  const good = parsed.filter((p): p is { title: string; url: string } => !!p);
+  const bad = parsed.length - good.length;
+  const submit = async () => {
+    if (!good.length) return;
+    onClose();
+    await data.createLinks(
+      good.map((g) => ({ ...g, spaceId: d.spaceId, sectionId: d.sectionId, parentId: null })),
+    );
+  };
+  return (
+    <Modal
+      title="Importar enlaces"
+      width={560}
+      onClose={onClose}
+      onSubmit={submit}
+      footer={
+        <Footer
+          onClose={onClose}
+          label={good.length ? `Importar ${good.length}` : 'Importar'}
+          disabled={!good.length}
+        />
+      }
+    >
+      <label className="field">
+        <span>Un enlace por línea. Para ponerle nombre: Nombre | enlace</span>
+        <textarea
+          className="input mono"
+          rows={8}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={'whop.com\nMi TikTok | https://tiktok.com/@usuario'}
+          autoFocus
+        />
+        {bad > 0 && <em>{bad === 1 ? '1 línea no es un enlace válido y se omite.' : `${bad} líneas no son enlaces válidos y se omiten.`}</em>}
+      </label>
+    </Modal>
+  );
+}
+
+export function Dialogs() {
+  const { dialog, closeDialog } = useUI();
+  if (!dialog) return null;
+  if (dialog.type === 'space') return <SpaceDialog d={dialog} onClose={closeDialog} />;
+  if (dialog.type === 'section') return <SectionDialog d={dialog} onClose={closeDialog} />;
+  if (dialog.type === 'link') return <LinkDialog d={dialog} onClose={closeDialog} />;
+  return <ImportDialog d={dialog} onClose={closeDialog} />;
+}

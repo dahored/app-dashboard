@@ -1,0 +1,227 @@
+'use client';
+
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useAuth } from './auth';
+import { createFirestoreBackend, createLocalBackend, type Backend, type Op } from './backend';
+import { SPACE_COLORS, type LinkItem, type Section, type Space } from './types';
+import { uid } from './util';
+
+export type LinkInput = Pick<LinkItem, 'spaceId' | 'sectionId' | 'parentId' | 'title' | 'url'> &
+  Partial<Pick<LinkItem, 'account' | 'note' | 'tags' | 'payoutId' | 'favorite'>>;
+
+type Data = {
+  ready: boolean;
+  failed: string | null;
+  spaces: Space[];
+  sections: Section[];
+  links: LinkItem[];
+  createSpace(name: string, color: string): Promise<string>;
+  updateSpace(id: string, patch: Partial<Pick<Space, 'name' | 'color'>>): Promise<void>;
+  deleteSpace(id: string): Promise<void>;
+  reorderSpaces(ids: string[]): Promise<void>;
+  createSection(spaceId: string, name: string): Promise<string>;
+  updateSection(id: string, name: string): Promise<void>;
+  deleteSection(id: string): Promise<void>;
+  moveSection(id: string, dir: -1 | 1): Promise<void>;
+  createLinks(items: LinkInput[]): Promise<void>;
+  updateLink(id: string, patch: Partial<Omit<LinkItem, 'id'>>): Promise<void>;
+  deleteLink(id: string): Promise<void>;
+  reorderLinks(ids: string[]): Promise<void>;
+  touchLinks(ids: string[]): Promise<void>;
+  seedTemplate(): Promise<void>;
+};
+
+const Ctx = createContext<Data | null>(null);
+const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
+const nextOrder = (items: { order: number }[]) => items.reduce((m, i) => Math.max(m, i.order), -1) + 1;
+
+export function DataProvider({ children }: { children: React.ReactNode }) {
+  const { config, user } = useAuth();
+  const [spaces, setSpaces] = useState<Space[]>([]);
+  const [sections, setSections] = useState<Section[]>([]);
+  const [links, setLinks] = useState<LinkItem[]>([]);
+  const [loaded, setLoaded] = useState({ spaces: false, sections: false, links: false });
+  const [failed, setFailed] = useState<string | null>(null);
+  const backend = useRef<Backend | null>(null);
+  const userId = user?.uid ?? null;
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    const unsubs: (() => void)[] = [];
+    setLoaded({ spaces: false, sections: false, links: false });
+    (async () => {
+      try {
+        const b = config ? await createFirestoreBackend(config, userId) : createLocalBackend();
+        if (cancelled) return;
+        backend.current = b;
+        unsubs.push(
+          b.subscribe('spaces', (r) => {
+            setSpaces((r as unknown as Space[]).sort(byOrder));
+            setLoaded((l) => ({ ...l, spaces: true }));
+          }),
+          b.subscribe('sections', (r) => {
+            setSections((r as unknown as Section[]).sort(byOrder));
+            setLoaded((l) => ({ ...l, sections: true }));
+          }),
+          b.subscribe('links', (r) => {
+            setLinks((r as unknown as LinkItem[]).sort(byOrder));
+            setLoaded((l) => ({ ...l, links: true }));
+          }),
+        );
+      } catch {
+        setFailed('No se pudo conectar con la base de datos.');
+      }
+    })();
+    return () => {
+      cancelled = true;
+      unsubs.forEach((u) => u());
+      backend.current = null;
+    };
+  }, [config, userId]);
+
+  const value = useMemo<Data>(() => {
+    const write = async (ops: Op[]) => {
+      if (!backend.current || !ops.length) return;
+      try {
+        await backend.current.write(ops);
+      } catch {
+        setFailed('No se pudo guardar. Revisa las reglas de Firestore y tu conexion.');
+      }
+    };
+    return {
+      ready: loaded.spaces && loaded.sections && loaded.links,
+      failed,
+      spaces,
+      sections,
+      links,
+      async createSpace(name, color) {
+        const id = uid();
+        await write([
+          { type: 'set', col: 'spaces', id, data: { name, color, order: nextOrder(spaces), createdAt: Date.now() } },
+        ]);
+        return id;
+      },
+      updateSpace: (id, patch) => write([{ type: 'update', col: 'spaces', id, data: patch }]),
+      deleteSpace: (id) =>
+        write([
+          ...links.filter((l) => l.spaceId === id).map((l) => ({ type: 'delete' as const, col: 'links' as const, id: l.id })),
+          ...sections
+            .filter((s) => s.spaceId === id)
+            .map((s) => ({ type: 'delete' as const, col: 'sections' as const, id: s.id })),
+          { type: 'delete', col: 'spaces', id },
+        ]),
+      reorderSpaces: (ids) =>
+        write(ids.map((id, order) => ({ type: 'update', col: 'spaces', id, data: { order } }))),
+      async createSection(spaceId, name) {
+        const id = uid();
+        const order = nextOrder(sections.filter((s) => s.spaceId === spaceId));
+        await write([{ type: 'set', col: 'sections', id, data: { spaceId, name, order } }]);
+        return id;
+      },
+      updateSection: (id, name) => write([{ type: 'update', col: 'sections', id, data: { name } }]),
+      deleteSection: (id) =>
+        write([
+          ...links.filter((l) => l.sectionId === id).map((l) => ({ type: 'delete' as const, col: 'links' as const, id: l.id })),
+          { type: 'delete', col: 'sections', id },
+        ]),
+      async moveSection(id, dir) {
+        const me = sections.find((s) => s.id === id);
+        if (!me) return;
+        const list = sections.filter((s) => s.spaceId === me.spaceId);
+        const i = list.findIndex((s) => s.id === id);
+        const j = i + dir;
+        if (j < 0 || j >= list.length) return;
+        [list[i], list[j]] = [list[j], list[i]];
+        await write(list.map((s, order) => ({ type: 'update', col: 'sections', id: s.id, data: { order } })));
+      },
+      async createLinks(items) {
+        const base: Record<string, number> = {};
+        const ops: Op[] = items.map((it) => {
+          const key = `${it.sectionId}:${it.parentId ?? ''}`;
+          if (!(key in base)) {
+            base[key] = nextOrder(links.filter((l) => l.sectionId === it.sectionId && l.parentId === it.parentId));
+          }
+          return {
+            type: 'set',
+            col: 'links',
+            id: uid(),
+            data: {
+              spaceId: it.spaceId,
+              sectionId: it.sectionId,
+              parentId: it.parentId,
+              title: it.title,
+              url: it.url,
+              account: it.account ?? '',
+              note: it.note ?? '',
+              tags: it.tags ?? [],
+              payoutId: it.payoutId ?? null,
+              favorite: it.favorite ?? false,
+              order: base[key]++,
+              lastOpenedAt: null,
+              createdAt: Date.now(),
+            },
+          };
+        });
+        await write(ops);
+      },
+      updateLink(id, patch) {
+        const ops: Op[] = [{ type: 'update', col: 'links', id, data: patch }];
+        // Si el acceso cambia de seccion, sus subcuentas van con el.
+        if (patch.sectionId || patch.spaceId) {
+          for (const c of links.filter((l) => l.parentId === id)) {
+            ops.push({
+              type: 'update',
+              col: 'links',
+              id: c.id,
+              data: { sectionId: patch.sectionId ?? c.sectionId, spaceId: patch.spaceId ?? c.spaceId },
+            });
+          }
+        }
+        return write(ops);
+      },
+      deleteLink: (id) =>
+        write([
+          ...links.filter((l) => l.parentId === id).map((l) => ({ type: 'delete' as const, col: 'links' as const, id: l.id })),
+          ...links
+            .filter((l) => l.payoutId === id)
+            .map((l) => ({ type: 'update' as const, col: 'links' as const, id: l.id, data: { payoutId: null } })),
+          { type: 'delete', col: 'links', id },
+        ]),
+      reorderLinks: (ids) =>
+        write(ids.map((id, order) => ({ type: 'update', col: 'links', id, data: { order } }))),
+      touchLinks: (ids) =>
+        write(ids.map((id) => ({ type: 'update', col: 'links', id, data: { lastOpenedAt: Date.now() } }))),
+      async seedTemplate() {
+        const template: [string, string[]][] = [
+          ['Clipping', ['Plataformas', 'Pagos', 'Cuentas']],
+          ['Streaming', ['Plataformas', 'Herramientas']],
+          ['Mis proyectos', ['Apps', 'Paneles']],
+          ['Finanzas', ['Bancos', 'Pagos']],
+        ];
+        const ops: Op[] = [];
+        template.forEach(([name, secs], i) => {
+          const spaceId = uid();
+          ops.push({
+            type: 'set',
+            col: 'spaces',
+            id: spaceId,
+            data: { name, color: SPACE_COLORS[(i + 1) % SPACE_COLORS.length], order: nextOrder(spaces) + i, createdAt: Date.now() },
+          });
+          secs.forEach((s, order) =>
+            ops.push({ type: 'set', col: 'sections', id: uid(), data: { spaceId, name: s, order } }),
+          );
+        });
+        await write(ops);
+      },
+    };
+  }, [spaces, sections, links, loaded, failed]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useData(): Data {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useData fuera de DataProvider');
+  return v;
+}

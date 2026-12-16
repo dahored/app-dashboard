@@ -1,0 +1,134 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Home, LogOut, Plus, Search } from 'lucide-react';
+import { useAuth } from '@/lib/auth';
+import { useData } from '@/lib/data';
+import type { Space } from '@/lib/types';
+import { SortableList, useSortableItem, wasJustDragged } from './Sortable';
+import { useUI } from './ui';
+
+function SpaceRow({ space, active, onNavigate }: { space: Space; active: boolean; onNavigate: () => void }) {
+  const data = useData();
+  const params = useSearchParams();
+  const drag = useSortableItem(space.id);
+  const sections = data.sections.filter((s) => s.spaceId === space.id);
+  const count = data.links.filter((l) => l.spaceId === space.id).length;
+  const current = params.get('section');
+
+  return (
+    <li ref={drag.ref} style={drag.style} className={drag.isDragging ? 'dragging' : undefined}>
+      <Link
+        href={`/s/${space.id}`}
+        className={`nav-item${active && !current ? ' active' : ''}`}
+        draggable={false}
+        {...drag.listeners}
+        onClick={(e) => {
+          if (wasJustDragged()) e.preventDefault();
+          else onNavigate();
+        }}
+      >
+        <span className="dot" style={{ background: space.color }} />
+        <span className="nav-label">{space.name}</span>
+        <span className="nav-count">{count}</span>
+      </Link>
+      {active && sections.length > 0 && (
+        <ul className="nav-sub">
+          {sections.map((s) => (
+            <li key={s.id}>
+              <Link
+                href={`/s/${space.id}?section=${s.id}`}
+                className={`nav-item sub${current === s.id ? ' active' : ''}`}
+                onClick={onNavigate}
+              >
+                <span className="nav-label">{s.name}</span>
+                <span className="nav-count">{data.links.filter((l) => l.sectionId === s.id).length}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { user, config, signOut } = useAuth();
+  const data = useData();
+  const ui = useUI();
+  const pathname = usePathname();
+
+  return (
+    <>
+      {open && <div className="scrim" onClick={onClose} />}
+      <aside className={`sidebar${open ? ' open' : ''}`}>
+        <div className="side-top">
+          <Link href="/" className="brand" onClick={onClose}>
+            <span className="brand-mark" aria-hidden />
+            Dashboard
+          </Link>
+          <button type="button" className="search-btn" onClick={() => ui.setPaletteOpen(true)}>
+            <Search size={15} />
+            <span>Buscar</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+        </div>
+
+        <nav className="side-nav" aria-label="Principal">
+          <Link href="/" className={`nav-item${pathname === '/' ? ' active' : ''}`} onClick={onClose}>
+            <Home size={15} />
+            <span className="nav-label">Inicio</span>
+          </Link>
+
+          <div className="nav-head">
+            <span>Espacios</span>
+            <button
+              type="button"
+              className="icon-btn sm"
+              aria-label="Nuevo espacio"
+              onClick={() => ui.openDialog({ type: 'space' })}
+            >
+              <Plus size={15} />
+            </button>
+          </div>
+
+          {data.spaces.length === 0 ? (
+            <p className="nav-empty">Aún no tienes espacios.</p>
+          ) : (
+            <SortableList
+              id="spaces"
+              layout="list"
+              ids={data.spaces.map((s) => s.id)}
+              onReorder={data.reorderSpaces}
+            >
+              <ul className="nav-list">
+                {data.spaces.map((s) => (
+                  <SpaceRow key={s.id} space={s} active={pathname === `/s/${s.id}`} onNavigate={onClose} />
+                ))}
+              </ul>
+            </SortableList>
+          )}
+        </nav>
+
+        <div className="side-user">
+          {user?.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="avatar" src={user.photo} alt="" referrerPolicy="no-referrer" />
+          ) : (
+            <span className="avatar letter">{user?.name.charAt(0).toUpperCase()}</span>
+          )}
+          <span className="user-text">
+            <span className="user-name">{user?.name}</span>
+            <span className="user-mail">{user?.email}</span>
+          </span>
+          {config && (
+            <button type="button" className="icon-btn sm" aria-label="Cerrar sesión" onClick={signOut}>
+              <LogOut size={15} />
+            </button>
+          )}
+        </div>
+      </aside>
+    </>
+  );
+}

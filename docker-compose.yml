@@ -1,0 +1,12 @@
+services:
+  dashboard:
+    build: .
+    container_name: app-dashboard
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: 3000
