@@ -17,7 +17,12 @@ export type Section = {
 
 export type RelKind = 'pagos' | 'redes' | 'cuenta' | 'herramienta' | 'trabajo' | 'otro';
 
-export type Relation = { to: string; kind: RelKind };
+export type Relation = {
+  to: string;
+  kind: RelKind;
+  /** Solo en memoria: 'in' si el enlace esta guardado en el otro acceso. No se guarda. */
+  dir?: 'in' | 'out';
+};
 
 export type LinkItem = {
   id: string;

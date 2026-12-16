@@ -302,6 +302,7 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
         </label>
         <LinkPanel
           selfId={l?.id}
+          selfSectionId={sectionId}
           spaceId={data.sections.find((s) => s.id === sectionId)?.spaceId}
           enabled={linking}
           onEnabled={setLinking}

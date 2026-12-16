@@ -173,7 +173,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         // Los enlaces se ven en ambos lados: el otro acceso se ajusta para que no se contradigan.
         if (patch.relations) {
           const want = new Map(patch.relations.map((r) => [r.to, r.kind]));
-          ops[0] = { type: 'update', col: 'links', id, data: { ...patch, payoutId: null, linkedIds: [] } };
+          // Los que vienen del otro acceso se quedan guardados alla, asi se conserva la direccion.
+          const own = patch.relations.filter((r) => r.dir !== 'in').map((r) => ({ to: r.to, kind: r.kind }));
+          ops[0] = { type: 'update', col: 'links', id, data: { ...patch, relations: own, payoutId: null, linkedIds: [] } };
           for (const x of links) {
             if (x.id === id) continue;
             const own = ownRelations(x);

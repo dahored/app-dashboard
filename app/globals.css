@@ -1162,7 +1162,7 @@ kbd {
 .rel-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   height: 48px;
   padding: 0 6px 0 12px;
   background: var(--surface);

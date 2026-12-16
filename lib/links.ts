@@ -5,7 +5,7 @@ import type { LinkItem, RelKind, Relation } from './types';
 export const REL_KINDS: { id: RelKind; label: string; icon: LucideIcon; hint: string; section: RegExp }[] = [
   {
     id: 'pagos',
-    label: 'Te pagan',
+    label: 'Pagos',
     icon: Wallet,
     hint: 'Dónde recibes el dinero: Clipea en Whop, ElevenLabs en Strike.',
     section: /pago|cobro|banco|finan|billetera|wallet/,
@@ -68,9 +68,9 @@ export function relationsOf(id: string, links: LinkItem[]): Relation[] {
   for (const x of links) {
     if (x.id === id) continue;
     const r = ownRelations(x).find((rel) => rel.to === id);
-    if (r) out.set(x.id, { to: x.id, kind: r.kind });
+    if (r) out.set(x.id, { to: x.id, kind: r.kind, dir: 'in' });
   }
-  for (const r of me ? ownRelations(me) : []) out.set(r.to, r);
+  for (const r of me ? ownRelations(me) : []) out.set(r.to, { to: r.to, kind: r.kind, dir: 'out' });
   return [...out.values()].filter((r) => links.some((x) => x.id === r.to));
 }
 
@@ -94,3 +94,25 @@ export function suggestSection(
     .sort((a, b) => a.r - b.r)[0];
   return best?.s.id ?? null;
 }
+
+const PAY = /pago|cobro|banco|finan|billetera|wallet|payment/;
+
+/**
+ * Texto del enlace visto desde `self`. En pagos importa la direccion: la app de pagos
+ * es la que esta en una seccion de pagos; si no se puede saber, se usa como se guardo.
+ *   Vyro -> "Cobras en" Whop      Whop -> "Pagos de" Vyro
+ */
+export function relationLabel(
+  r: Relation,
+  selfSectionName: string,
+  otherSectionName: string,
+): string {
+  if (r.kind !== 'pagos') return kindOf(r.kind).label;
+  const selfPay = PAY.test(norm(selfSectionName));
+  const otherPay = PAY.test(norm(otherSectionName));
+  if (otherPay && !selfPay) return 'Cobras en';
+  if (selfPay && !otherPay) return 'Pagos de';
+  return r.dir === 'in' ? 'Pagos de' : 'Cobras en';
+}
+
+export const isPaymentSection = (name: string) => PAY.test(norm(name));

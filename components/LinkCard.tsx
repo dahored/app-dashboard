@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown, CornerDownRight, Pencil, Star, Trash2 } from 'lucide-react';
-import { kindOf, relationsOf } from '@/lib/links';
+import { kindOf, relationLabel, relationsOf } from '@/lib/links';
 import { useData } from '@/lib/data';
 import type { LinkItem } from '@/lib/types';
 import { hostOf } from '@/lib/util';
@@ -87,7 +87,12 @@ function CardBody({
             {related.length > 0 && (
               <span
                 className="card-tag"
-                title={related.map((r) => `${kindOf(r.kind).label}: ${r.item.title}`).join('\n')}
+                title={related
+                  .map((r) => {
+                    const sec = (sid: string) => data.sections.find((s) => s.id === sid)?.name ?? '';
+                    return `${relationLabel(r, sec(link.sectionId), sec(r.item.sectionId))} ${r.item.title}`;
+                  })
+                  .join('\n')}
               >
                 {FirstIcon && <FirstIcon size={13} />}
                 <span className="trunc">{related[0].item.title}</span>

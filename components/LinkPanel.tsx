@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Check, Link2, X } from 'lucide-react';
 import { useData } from '@/lib/data';
 import { sectionIcon } from '@/lib/icons';
-import { kindOf, REL_KINDS, suggestSection } from '@/lib/links';
+import { isPaymentSection, kindOf, relationLabel, REL_KINDS, suggestSection } from '@/lib/links';
 import type { RelKind, Relation } from '@/lib/types';
 import { hostOf } from '@/lib/util';
 import { Favicon } from './Favicon';
@@ -16,6 +16,7 @@ import { MultiSelect, Select, type SelectOption } from './Select';
  */
 export function LinkPanel({
   selfId,
+  selfSectionId,
   spaceId,
   enabled,
   onEnabled,
@@ -23,6 +24,8 @@ export function LinkPanel({
   onChange,
 }: {
   selfId?: string;
+  /** Seccion actual del acceso que se edita (para leer la direccion de los pagos). */
+  selfSectionId: string;
   /** Espacio del acceso que se edita: sus secciones se sugieren primero. */
   spaceId?: string;
   enabled: boolean;
@@ -31,10 +34,14 @@ export function LinkPanel({
   onChange: (r: Relation[]) => void;
 }) {
   const data = useData();
+  const selfIsPayment = isPaymentSection(data.sections.find((s) => s.id === selfSectionId)?.name ?? '');
+  // En una app de pagos (Whop), "Pagos" propone las apps que te pagan, no otras apps de pagos.
+  const suggest = (k: RelKind) =>
+    k === 'pagos' && selfIsPayment
+      ? (data.sections.find((s) => s.spaceId === spaceId && !isPaymentSection(s.name))?.id ?? null)
+      : suggestSection(k, data.sections, spaceId);
   const [kind, setKind] = useState<RelKind>('pagos');
-  const [sectionId, setSectionId] = useState<string>(
-    () => suggestSection('pagos', data.sections, spaceId) ?? data.sections[0]?.id ?? '',
-  );
+  const [sectionId, setSectionId] = useState<string>(() => suggest('pagos') ?? data.sections[0]?.id ?? '');
 
   const spaceOf = (id: string) => data.spaces.find((s) => s.id === id);
   const sectionOf = (id: string) => data.sections.find((s) => s.id === id);
@@ -66,7 +73,7 @@ export function LinkPanel({
 
   const pickKind = (k: RelKind) => {
     setKind(k);
-    const s = suggestSection(k, data.sections, spaceId);
+    const s = suggest(k);
     if (s) setSectionId(s);
   };
 
@@ -113,7 +120,11 @@ export function LinkPanel({
               </button>
             ))}
           </div>
-          <p className="field-hint">{current.hint}</p>
+          <p className="field-hint">
+            {kind === 'pagos' && selfIsPayment
+              ? 'Qué apps te pagan aquí: Vyro y Clipea en Whop, ElevenLabs y Kick en Strike.'
+              : current.hint}
+          </p>
 
           <div className="form-grid">
             <div className="field">
@@ -142,14 +153,14 @@ export function LinkPanel({
                 const sec = sectionOf(item.sectionId);
                 return (
                   <li key={r.to} className="rel-row">
+                    <span className="rel-kind">
+                      <k.icon size={14} />
+                      {relationLabel(r, sectionOf(selfSectionId)?.name ?? '', sec?.name ?? '')}
+                    </span>
                     <Favicon url={item.url} title={item.title} size={22} />
                     <span className="rel-title">{item.title}</span>
                     <span className="rel-where">
                       {spaceOf(item.spaceId)?.name} / {sec?.name}
-                    </span>
-                    <span className="rel-kind">
-                      <k.icon size={14} />
-                      {k.label}
                     </span>
                     <button
                       type="button"
