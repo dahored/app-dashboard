@@ -4,11 +4,11 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { useAuth } from './auth';
 import { createFirestoreBackend, createLocalBackend, type Backend, type Op } from './backend';
 import { SPACE_COLORS, type LinkItem, type Section, type Space } from './types';
-import { ownLinked } from './links';
+import { ownRelations } from './links';
 import { uid } from './util';
 
 export type LinkInput = Pick<LinkItem, 'spaceId' | 'sectionId' | 'parentId' | 'title' | 'url'> &
-  Partial<Pick<LinkItem, 'account' | 'note' | 'tags' | 'linkedIds' | 'favorite'>>;
+  Partial<Pick<LinkItem, 'account' | 'note' | 'tags' | 'relations' | 'favorite'>>;
 
 type Data = {
   ready: boolean;
@@ -157,7 +157,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
               note: it.note ?? '',
               tags: it.tags ?? [],
               payoutId: null,
-              linkedIds: it.linkedIds ?? [],
+              linkedIds: [],
+              relations: it.relations ?? [],
               favorite: it.favorite ?? false,
               order: base[key]++,
               lastOpenedAt: null,
@@ -169,15 +170,21 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       },
       updateLink(id, patch) {
         const ops: Op[] = [{ type: 'update', col: 'links', id, data: patch }];
-        // Los enlaces se ven en ambos lados: si se quita uno que venia del otro acceso, se quita alla.
-        if (patch.linkedIds) {
-          const keep = new Set(patch.linkedIds);
-          ops[0] = { type: 'update', col: 'links', id, data: { ...patch, payoutId: null } };
+        // Los enlaces se ven en ambos lados: el otro acceso se ajusta para que no se contradigan.
+        if (patch.relations) {
+          const want = new Map(patch.relations.map((r) => [r.to, r.kind]));
+          ops[0] = { type: 'update', col: 'links', id, data: { ...patch, payoutId: null, linkedIds: [] } };
           for (const x of links) {
-            const own = ownLinked(x);
-            if (x.id !== id && own.includes(id) && !keep.has(x.id)) {
-              ops.push({ type: 'update', col: 'links', id: x.id, data: { linkedIds: own.filter((i) => i !== id), payoutId: null } });
-            }
+            if (x.id === id) continue;
+            const own = ownRelations(x);
+            const mine = own.find((r) => r.to === id);
+            if (!mine) continue;
+            const kind = want.get(x.id);
+            if (kind === mine.kind) continue;
+            const next = kind
+              ? own.map((r) => (r.to === id ? { to: id, kind } : r))
+              : own.filter((r) => r.to !== id);
+            ops.push({ type: 'update', col: 'links', id: x.id, data: { relations: next, linkedIds: [], payoutId: null } });
           }
         }
         // Si el acceso cambia de seccion, sus subcuentas van con el.
@@ -197,12 +204,12 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         write([
           ...links.filter((l) => l.parentId === id).map((l) => ({ type: 'delete' as const, col: 'links' as const, id: l.id })),
           ...links
-            .filter((l) => l.id !== id && ownLinked(l).includes(id))
+            .filter((l) => l.id !== id && ownRelations(l).some((r) => r.to === id))
             .map((l) => ({
               type: 'update' as const,
               col: 'links' as const,
               id: l.id,
-              data: { linkedIds: ownLinked(l).filter((i) => i !== id), payoutId: null },
+              data: { relations: ownRelations(l).filter((r) => r.to !== id), linkedIds: [], payoutId: null },
             })),
           { type: 'delete', col: 'links', id },
         ]),

@@ -1050,7 +1050,6 @@ kbd {
 }
 
 .field-hint {
-  margin-top: -8px;
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--faint);
@@ -1059,6 +1058,146 @@ kbd {
 .field-hint b {
   font-weight: 600;
   color: var(--muted);
+}
+
+/* ---------- Enlazar app ---------- */
+
+.link-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.link-panel.on {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.link-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.link-toggle > svg {
+  color: var(--muted);
+}
+
+.link-count {
+  margin-left: auto;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.link-body {
+  display: grid;
+  gap: 14px;
+  padding: 4px 14px 14px;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s,
+    transform 0.12s var(--ease);
+}
+
+.pill:hover {
+  color: var(--text);
+  border-color: var(--faint);
+}
+
+.pill:active {
+  transform: scale(0.97);
+}
+
+.pill.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.link-body .field-hint {
+  margin-top: -4px;
+}
+
+.rel-list {
+  display: grid;
+  gap: 6px;
+}
+
+.rel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 6px 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.rel-title {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rel-where {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rel-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .input {

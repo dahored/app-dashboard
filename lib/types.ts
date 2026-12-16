@@ -15,6 +15,10 @@ export type Section = {
   order: number;
 };
 
+export type RelKind = 'pagos' | 'redes' | 'cuenta' | 'herramienta' | 'trabajo' | 'otro';
+
+export type Relation = { to: string; kind: RelKind };
+
 export type LinkItem = {
   id: string;
   spaceId: string;
@@ -29,8 +33,10 @@ export type LinkItem = {
   /** Acceso (normalmente de una seccion de pagos) donde pagan este. */
   /** Antiguo "Donde paga" (un solo acceso). Se lee como un enlace mas; ya no se escribe. */
   payoutId: string | null;
-  /** Otros accesos relacionados (por ejemplo Clipea con Whop). Se muestran en ambos lados. */
+  /** Formato anterior de enlaces (todos de tipo pagos). Se lee, ya no se escribe. */
   linkedIds?: string[];
+  /** Enlaces con otras apps y su tipo. Se muestran en ambos lados. */
+  relations?: Relation[];
   favorite: boolean;
   order: number;
   lastOpenedAt: number | null;

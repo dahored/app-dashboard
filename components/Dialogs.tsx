@@ -6,8 +6,10 @@ import { useRouter } from 'next/navigation';
 import { useData } from '@/lib/data';
 import { guessSpaceIcon, sectionIcon, SPACE_ICONS } from '@/lib/icons';
 import { Favicon } from './Favicon';
-import { MultiSelect, Select, type SelectOption } from './Select';
-import { isPaymentSectionName, relatedIds } from '@/lib/links';
+import { LinkPanel } from './LinkPanel';
+import { Select, type SelectOption } from './Select';
+import { relationsOf } from '@/lib/links';
+import type { Relation } from '@/lib/types';
 import { SPACE_COLORS } from '@/lib/types';
 import { hostOf, isValidUrl, normalizeUrl, titleFromUrl } from '@/lib/util';
 import { Modal } from './Modal';
@@ -155,7 +157,8 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
   const [tags, setTags] = useState((l?.tags ?? []).join(', '));
   const [sectionId, setSectionId] = useState(l?.sectionId ?? d.sectionId);
   const [parentId, setParentId] = useState<string>(l?.parentId ?? d.parentId ?? '');
-  const [linked, setLinked] = useState<string[]>(() => (l ? relatedIds(l.id, data.links) : []));
+  const [relations, setRelations] = useState<Relation[]>(() => (l ? relationsOf(l.id, data.links) : []));
+  const [linking, setLinking] = useState(relations.length > 0);
   const [touched, setTouched] = useState(false);
 
   const hasChildren = !!l && data.links.some((x) => x.parentId === l.id);
@@ -191,19 +194,6 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
 
   const parentOptions: SelectOption[] = [{ value: '', label: 'Ninguna' }, ...parents.map((p) => linkOption(p))];
 
-  // Un acceso normal se enlaza con apps de pagos; una app de pagos, con las apps que le pagan.
-  const isPay = (secId: string) => isPaymentSectionName(sectionName(secId));
-  const thisIsPayment = isPay(sectionId);
-  const linkOptions: SelectOption[] = data.spaces.flatMap((sp) =>
-    data.sections
-      .filter((s) => s.spaceId === sp.id && isPaymentSectionName(s.name) !== thisIsPayment)
-      .flatMap((s) =>
-        data.links
-          .filter((x) => x.sectionId === s.id && x.id !== l?.id)
-          .map((x) => linkOption(x, `${sp.name} / ${s.name}`)),
-      ),
-  );
-  const linkLabel = thisIsPayment ? 'Apps que te pagan aquí' : 'Enlazar con pagos';
 
   const urlOk = isValidUrl(url);
   const ok = urlOk && title.trim().length > 0;
@@ -225,8 +215,8 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean),
-      // Solo se guardan los que siguen siendo opciones validas para esta seccion.
-      linkedIds: linked.filter((v) => linkOptions.some((o) => o.value === v)),
+      // Si se desmarca "Enlazar app", se quitan todos los enlaces.
+      relations: linking ? relations : [],
     };
     onClose();
     if (l) await data.updateLink(l.id, fields);
@@ -290,21 +280,7 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
             disabled={hasChildren || !parents.length}
           />
         </div>
-        <div className="field">
-          <span>{linkLabel}</span>
-          <MultiSelect
-            label={linkLabel}
-            values={linked}
-            onChange={setLinked}
-            options={linkOptions}
-            empty={
-              thisIsPayment
-                ? 'Aún no hay apps en otras secciones.'
-                : 'Aún no tienes apps de pagos. Crea una sección llamada Pagos y agrega ahí Whop, Strike, etc.'
-            }
-          />
-        </div>
-        <label className="field">
+        <label className="field span-2">
           <span>Etiquetas</span>
           <input
             className="input"
@@ -313,12 +289,6 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
             placeholder="separadas por coma"
           />
         </label>
-        <p className="field-hint span-2">
-          {thisIsPayment
-            ? 'Elige las apps que te pagan en esta plataforma, por ejemplo ElevenLabs y Kick en Strike.'
-            : 'Elige dónde recibes el dinero de esta app, por ejemplo Clipea en Whop. Puedes elegir varias.'}{' '}
-          El enlace se ve en las dos tarjetas.
-        </p>
         <label className="field span-2">
           <span>Nota</span>
           <textarea
@@ -330,6 +300,14 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
             maxLength={300}
           />
         </label>
+        <LinkPanel
+          selfId={l?.id}
+          spaceId={data.sections.find((s) => s.id === sectionId)?.spaceId}
+          enabled={linking}
+          onEnabled={setLinking}
+          relations={relations}
+          onChange={setRelations}
+        />
       </div>
     </Modal>
   );
