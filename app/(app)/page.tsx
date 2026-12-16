@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ExternalLink, Layers, LayoutTemplate, Link2, Plus, Star, Zap } from 'lucide-react';
 import { useActions } from '@/components/actions';
-import { LinkCard } from '@/components/LinkCard';
+import { hasCardBody, LinkCard } from '@/components/LinkCard';
 import { useUI } from '@/components/ui';
 import { Logo } from '@/components/Logo';
 import { useAuth } from '@/lib/auth';
@@ -120,7 +120,13 @@ export default function HomePage() {
           </div>
           <div className="grid">
             {favorites.map((l) => (
-              <LinkCard key={l.id} link={l} context={spaceName(l.spaceId)} color={colorOf(l.spaceId)} />
+              <LinkCard
+                key={l.id}
+                link={l}
+                context={spaceName(l.spaceId)}
+                color={colorOf(l.spaceId)}
+                evenBody={favorites.some((x) => hasCardBody(x, data.links))}
+              />
             ))}
           </div>
         </section>
@@ -136,7 +142,13 @@ export default function HomePage() {
           </div>
           <div className="grid">
             {recent.map((l) => (
-              <LinkCard key={l.id} link={l} context={spaceName(l.spaceId)} color={colorOf(l.spaceId)} />
+              <LinkCard
+                key={l.id}
+                link={l}
+                context={spaceName(l.spaceId)}
+                color={colorOf(l.spaceId)}
+                evenBody={recent.some((x) => hasCardBody(x, data.links))}
+              />
             ))}
           </div>
         </section>

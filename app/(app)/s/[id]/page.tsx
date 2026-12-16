@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowDown, ArrowUp, CornerDownRight, ExternalLink, Home, ListPlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useActions } from '@/components/actions';
-import { SortableLinkCard } from '@/components/LinkCard';
+import { hasCardBody, SortableLinkCard } from '@/components/LinkCard';
 import { Menu } from '@/components/Menu';
 import { SortableList } from '@/components/Sortable';
 import { useUI } from '@/components/ui';
@@ -82,6 +82,7 @@ function SectionBlock({ section, index, total }: { section: Section; index: numb
               <SortableLinkCard
                 key={l.id}
                 link={l}
+                evenBody={top.some((x) => hasCardBody(x, data.links))}
                 expanded={expanded === l.id}
                 onToggleChildren={() => setExpanded((e) => (e === l.id ? null : l.id))}
               />
@@ -116,7 +117,7 @@ function SectionBlock({ section, index, total }: { section: Section; index: numb
           >
             <div className="grid">
               {children.map((l) => (
-                <SortableLinkCard key={l.id} link={l} />
+                <SortableLinkCard key={l.id} link={l} evenBody={children.some((x) => hasCardBody(x, data.links))} />
               ))}
             </div>
           </SortableList>

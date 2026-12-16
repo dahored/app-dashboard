@@ -12,8 +12,14 @@ import { Menu, type MenuItem } from './Menu';
 import { useSortableItem, wasJustDragged } from './Sortable';
 import { useUI } from './ui';
 
+/** Si la tarjeta tiene algo que mostrar debajo de la cabecera. */
+export function hasCardBody(link: LinkItem, links: LinkItem[]): boolean {
+  return !!(link.note || link.signup?.method || relationsOf(link.id, links).length);
+}
+
 function CardBody({
   link,
+  evenBody,
   context,
   color,
   expanded,
@@ -21,6 +27,8 @@ function CardBody({
   drag,
 }: {
   link: LinkItem;
+  /** Mostrar la linea del cuerpo aunque este vacio, para alinear con las demas del grid. */
+  evenBody?: boolean;
   /** Texto extra bajo el titulo (por ejemplo el espacio, en Inicio). */
   context?: string;
   /** Color del espacio, cuando la tarjeta se muestra fuera de el. */
@@ -121,6 +129,8 @@ function CardBody({
         <Menu items={items} label={`Opciones de ${link.title}`} small />
       </div>
       </div>
+      {(evenBody || link.note || link.signup?.method || related.length > 0) && (
+      <div className="card-body">
       {link.note && <p className="card-note">{link.note}</p>}
       {link.signup?.method && (
         <div className="card-signup" title={`Cuenta creada con ${signupMethod(link.signup.method).label}`}>
@@ -164,6 +174,8 @@ function CardBody({
             </span>
           )}
         </div>
+      )}
+      </div>
       )}
     </div>
   );
