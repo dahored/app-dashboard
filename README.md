@@ -8,15 +8,25 @@ Next.js + Firebase (login con Google y Firestore, plan gratuito). Corre en Docke
 ## Arrancar
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
 Abre http://localhost:50080
+
+La primera vez tarda uno o dos minutos mientras instala dependencias.
 
 Sin configurar Firebase arranca en **modo local**: funciona completo, pero los datos quedan
 solo en ese navegador. Sirve para probarlo.
 
 Para detenerlo: `docker compose down`
+
+## Actualizar
+
+El contenedor corre el código de esta carpeta, así que no hay que reconstruir nada:
+
+- **Al hacer `git pull`**: los cambios se aplican solos en unos segundos. Recarga la página.
+- **Al iniciar Docker**: el contenedor arranca solo con lo último que haya en la carpeta.
+- Si el pull cambió dependencias (`package-lock.json`) o cambiaste `.env`: `docker compose up -d --force-recreate`
 
 ## Conectar Firebase (una sola vez)
 
@@ -36,7 +46,7 @@ Para detenerlo: `docker compose down`
    ALLOWED_EMAILS=tu_correo@gmail.com
    ```
 
-7. Reinicia: `docker compose up -d`
+7. Reinicia: `docker compose up -d --force-recreate`
 
 `ALLOWED_EMAILS` bloquea la entrada en la pantalla; la regla de Firestore es la que protege los datos.
 Usa las dos.
