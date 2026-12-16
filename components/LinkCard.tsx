@@ -164,6 +164,8 @@ function CardBody({
               <a
                 key={r.to}
                 className="link-chip"
+                // Color del espacio donde vive la app enlazada.
+                style={{ ['--c' as string]: data.spaces.find((s) => s.id === r.item.spaceId)?.color }}
                 href={r.item.url}
                 target="_blank"
                 rel="noopener noreferrer"

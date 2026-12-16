@@ -915,9 +915,9 @@ kbd {
   gap: 6px;
   height: 32px;
   padding: 0 9px 0 10px;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--c, var(--faint)) 28%, var(--border));
   border-radius: 999px;
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--c, var(--faint)) 11%, var(--surface));
   transition:
     border-color 0.12s,
     background 0.12s,
@@ -925,8 +925,8 @@ kbd {
 }
 
 .link-chip:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-3);
+  border-color: color-mix(in srgb, var(--c, var(--faint)) 55%, var(--border));
+  background: color-mix(in srgb, var(--c, var(--faint)) 18%, var(--surface));
 }
 
 .link-chip:active {
@@ -938,7 +938,7 @@ kbd {
 }
 
 .link-chip-kind {
-  color: var(--faint);
+  color: var(--c, var(--faint));
 }
 
 .card.tint {
