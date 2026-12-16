@@ -11,7 +11,7 @@ Next.js + Firebase (login con Google y Firestore, plan gratuito). Corre en Docke
 docker compose up -d --build
 ```
 
-Abre http://localhost:3000
+Abre http://localhost:50080
 
 Sin configurar Firebase arranca en **modo local**: funciona completo, pero los datos quedan
 solo en ese navegador. Sirve para probarlo.
