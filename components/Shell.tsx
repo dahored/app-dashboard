@@ -40,7 +40,7 @@ function Frame({ children }: { children: React.ReactNode }) {
           </button>
           <span className="topbar-title">
             <Logo size={20} />
-            DAHO Hub
+            Cubby
           </span>
           <button type="button" className="icon-btn" aria-label="Buscar" onClick={() => ui.setPaletteOpen(true)}>
             <Search size={20} />

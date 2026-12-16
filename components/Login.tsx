@@ -19,7 +19,7 @@ export function Login() {
         <div className="login-box">
           <div className="brand lg">
             <Logo size={30} />
-            DAHO Hub
+            Cubby
           </div>
           <h1>Todas tus pestañas, en orden.</h1>
           <p>Tus plataformas, cuentas y pagos agrupados por espacio. Un clic abre lo que necesitas.</p>

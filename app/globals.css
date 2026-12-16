@@ -1,5 +1,5 @@
 /*
-  DAHO Hub
+  Cubby
   Neutro frio y plano; el color viene del contenido: el icono y el color de cada
   espacio y los logos reales de los sitios. Un solo acento (azul) para foco y enlaces.
 */
@@ -422,32 +422,45 @@ kbd {
   font-weight: 600;
 }
 
-/* Submenu: linea guia que baja desde el icono del espacio (10 + 18 / 2 = 19 px). */
-.nav-sub {
-  margin: 2px 0 8px 19px;
-  padding-left: 10px;
-  border-left: 1.5px solid var(--border-strong);
+/* Espacio abierto: el espacio y sus secciones van juntos en un bloque con el tinte del espacio. */
+.nav-group.open {
+  padding-bottom: 6px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--c) 9%, transparent);
 }
 
+.nav-group.open > .nav-item,
+.nav-group.open > .nav-item:hover {
+  background: transparent;
+}
+
+.nav-item.current {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.nav-sub {
+  padding: 0 6px;
+}
+
+/* Las secciones empiezan donde empieza el nombre del espacio (6 + 34 = 40 px). */
 .nav-item.sub {
   height: 34px;
   gap: 10px;
-  padding: 0 10px;
+  padding: 0 10px 0 34px;
   font-size: 14px;
+  font-weight: 500;
+}
+
+.nav-item.sub:hover {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
 
 .nav-item.sub.active {
+  background: var(--surface);
+  box-shadow: var(--shadow);
   color: var(--text);
-}
-
-.nav-chev {
-  color: var(--faint);
-  margin-left: -4px;
-  transition: transform 0.18s var(--ease);
-}
-
-.nav-chev.open {
-  transform: rotate(90deg);
+  font-weight: 600;
 }
 
 .nav-label {

@@ -6,8 +6,8 @@ import type { FirebaseConfig } from '@/lib/types';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'DAHO Hub',
-  description: 'Accesos, cuentas y pagos organizados por espacios.',
+  title: 'Cubby',
+  description: 'Cubby: tus pestañas, cuentas y pagos, cada cosa en su lugar.',
   robots: { index: false, follow: false },
 };
 

@@ -1,4 +1,4 @@
-# DAHO Hub
+# Cubby
 
 Panel personal para organizar accesos por **espacios** (Clipping, Streaming, Finanzas…),
 **secciones** (Plataformas, Pagos, Cuentas…) y **accesos** (enlaces con cuenta, nota, etiquetas y subcuentas).

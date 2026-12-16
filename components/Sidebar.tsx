@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ChevronRight, Home, LogOut, Moon, Plus, Search, Sun } from 'lucide-react';
+import { Home, LogOut, Moon, Plus, Search, Sun } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useData } from '@/lib/data';
 import { sectionIcon, SpaceIcon } from '@/lib/icons';
@@ -24,11 +24,11 @@ function SpaceRow({ space, active, onNavigate }: { space: Space; active: boolean
     <li
       ref={drag.ref}
       style={{ ...drag.style, ['--c' as string]: space.color }}
-      className={drag.isDragging ? 'dragging' : undefined}
+      className={`nav-group${active && sections.length ? ' open' : ''}${drag.isDragging ? ' dragging' : ''}`}
     >
       <Link
         href={`/s/${space.id}`}
-        className={`nav-item${active && !current ? ' active' : ''}`}
+        className={`nav-item${active ? ' current' : ''}${active && !current ? ' active' : ''}`}
         draggable={false}
         {...drag.listeners}
         onClick={(e) => {
@@ -39,9 +39,6 @@ function SpaceRow({ space, active, onNavigate }: { space: Space; active: boolean
         <SpaceIcon icon={space.icon} size={18} />
         <span className="nav-label">{space.name}</span>
         <span className="nav-count">{count}</span>
-        {sections.length > 0 && (
-          <ChevronRight size={15} className={`nav-chev${active ? ' open' : ''}`} aria-hidden />
-        )}
       </Link>
       {active && sections.length > 0 && (
         <ul className="nav-sub">
@@ -93,7 +90,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         <div className="side-top">
           <Link href="/" className="brand" onClick={onClose}>
             <Logo />
-            DAHO Hub
+            Cubby
           </Link>
           <button type="button" className="search-btn" onClick={() => ui.setPaletteOpen(true)}>
             <Search size={17} />
