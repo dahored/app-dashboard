@@ -26,6 +26,8 @@ export type SelectOption = {
   icon?: React.ReactNode;
   /** Texto secundario a la derecha, por ejemplo el dominio. */
   hint?: string;
+  /** Se muestra pero no se puede elegir. */
+  disabled?: boolean;
 };
 
 const norm = (s: string) =>
@@ -264,11 +266,20 @@ export function MultiSelect({
     useClick(context),
     useDismiss(context),
     useRole(context, { role: 'listbox' }),
-    useListNavigation(context, { listRef, activeIndex: active, onNavigate: setActive, loop: true, virtual: searchable }),
+    useListNavigation(context, {
+      listRef,
+      activeIndex: active,
+      onNavigate: setActive,
+      loop: true,
+      virtual: searchable,
+      disabledIndices: filtered.flatMap((o, i) => (o.disabled ? [i] : [])),
+    }),
   ]);
 
-  const toggle = (v: string) =>
+  const toggle = (v: string) => {
+    if (options.find((o) => o.value === v)?.disabled) return;
     onChange(values.includes(v) ? values.filter((x) => x !== v) : [...values, v]);
+  };
 
   return (
     <>
@@ -333,11 +344,12 @@ export function MultiSelect({
                         type="button"
                         role="option"
                         aria-selected={selected}
+                        aria-disabled={o.disabled || undefined}
                         tabIndex={active === i ? 0 : -1}
                         ref={(node) => {
                           listRef.current[i] = node;
                         }}
-                        className={`select-opt${active === i ? ' active' : ''}${selected ? ' selected' : ''}`}
+                        className={`select-opt${active === i ? ' active' : ''}${selected ? ' selected' : ''}${o.disabled ? ' disabled' : ''}`}
                         {...getItemProps({
                           onClick: () => toggle(o.value),
                           onKeyDown: (e) => {

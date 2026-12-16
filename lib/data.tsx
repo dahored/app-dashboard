@@ -170,24 +170,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       },
       updateLink(id, patch) {
         const ops: Op[] = [{ type: 'update', col: 'links', id, data: patch }];
-        // Los enlaces se ven en ambos lados: el otro acceso se ajusta para que no se contradigan.
+        // Los enlaces viven en la app que los crea; aqui solo se guardan los propios.
         if (patch.relations) {
-          const want = new Map(patch.relations.map((r) => [r.to, r.kind]));
-          // Los que vienen del otro acceso se quedan guardados alla, asi se conserva la direccion.
           const own = patch.relations.filter((r) => r.dir !== 'in').map((r) => ({ to: r.to, kind: r.kind }));
           ops[0] = { type: 'update', col: 'links', id, data: { ...patch, relations: own, payoutId: null, linkedIds: [] } };
-          for (const x of links) {
-            if (x.id === id) continue;
-            const own = ownRelations(x);
-            const mine = own.find((r) => r.to === id);
-            if (!mine) continue;
-            const kind = want.get(x.id);
-            if (kind === mine.kind) continue;
-            const next = kind
-              ? own.map((r) => (r.to === id ? { to: id, kind } : r))
-              : own.filter((r) => r.to !== id);
-            ops.push({ type: 'update', col: 'links', id: x.id, data: { relations: next, linkedIds: [], payoutId: null } });
-          }
         }
         // Si el acceso cambia de seccion, sus subcuentas van con el.
         if (patch.sectionId || patch.spaceId) {

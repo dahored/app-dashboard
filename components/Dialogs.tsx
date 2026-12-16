@@ -1,14 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check, Download, Plus, X, type LucideIcon } from 'lucide-react';
+import { Check, Download, Pencil, Plus, X, type LucideIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useData } from '@/lib/data';
 import { guessSpaceIcon, sectionIcon, SPACE_ICONS } from '@/lib/icons';
 import { Favicon } from './Favicon';
 import { LinkPanel } from './LinkPanel';
 import { Select, type SelectOption } from './Select';
-import { relationsOf } from '@/lib/links';
+import { kindOf, relationLabel, relationsOf } from '@/lib/links';
 import type { Relation } from '@/lib/types';
 import { SPACE_COLORS } from '@/lib/types';
 import { hostOf, isValidUrl, normalizeUrl, titleFromUrl } from '@/lib/util';
@@ -157,7 +157,11 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
   const [tags, setTags] = useState((l?.tags ?? []).join(', '));
   const [sectionId, setSectionId] = useState(l?.sectionId ?? d.sectionId);
   const [parentId, setParentId] = useState<string>(l?.parentId ?? d.parentId ?? '');
-  const [relations, setRelations] = useState<Relation[]>(() => (l ? relationsOf(l.id, data.links) : []));
+  // Los enlaces que creo esta app se editan aqui; los que vienen de otra app solo se muestran.
+  const allRelations = useMemo(() => (l ? relationsOf(l.id, data.links) : []), [l, data.links]);
+  const incoming = allRelations.filter((r) => r.dir === 'in');
+  const [relations, setRelations] = useState<Relation[]>(() => allRelations.filter((r) => r.dir !== 'in'));
+  const ui = useUI();
   const [linking, setLinking] = useState(relations.length > 0);
   const [touched, setTouched] = useState(false);
 
@@ -290,17 +294,56 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
           />
         </label>
         <label className="field span-2">
-          <span>Nota</span>
+          <span>Descripción</span>
           <textarea
             className="input"
             rows={2}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Opcional. No guardes contraseñas aquí."
+            placeholder="Para qué la usas, condiciones, recordatorios. No guardes contraseñas."
             maxLength={300}
           />
         </label>
+        {incoming.length > 0 && (
+          <div className="field span-2">
+            <span>Enlazadas desde otras apps</span>
+            <ul className="rel-list">
+              {incoming.map((r) => {
+                const item = data.links.find((x) => x.id === r.to);
+                if (!item) return null;
+                const K = kindOf(r.kind).icon;
+                const sec = data.sections.find((s) => s.id === item.sectionId);
+                return (
+                  <li key={r.to} className="rel-row">
+                    <span className="rel-kind">
+                      <K size={14} />
+                      {relationLabel(r, sectionName(sectionId), sec?.name ?? '')}
+                    </span>
+                    <Favicon url={item.url} title={item.title} size={22} />
+                    <span className="rel-title">{item.title}</span>
+                    <span className="rel-where">
+                      {data.spaces.find((s) => s.id === item.spaceId)?.name} / {sec?.name}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn sm"
+                      title={`Abrir ${item.title} para cambiar este enlace`}
+                      onClick={() =>
+                        ui.openDialog({ type: 'link', spaceId: item.spaceId, sectionId: item.sectionId, link: item })
+                      }
+                    >
+                      <Pencil size={14} />
+                      Editar
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="field-hint">Estos enlaces los creó la otra app; se cambian o se quitan desde ella.</p>
+          </div>
+        )}
         <LinkPanel
+          incomingIds={incoming.map((r) => r.to)}
           selfId={l?.id}
           selfSectionId={sectionId}
           spaceId={data.sections.find((s) => s.id === sectionId)?.spaceId}
@@ -378,6 +421,8 @@ export function Dialogs() {
   if (!dialog) return null;
   if (dialog.type === 'space') return <SpaceDialog d={dialog} onClose={closeDialog} />;
   if (dialog.type === 'section') return <SectionDialog d={dialog} onClose={closeDialog} />;
-  if (dialog.type === 'link') return <LinkDialog d={dialog} onClose={closeDialog} />;
+  // La key hace que al saltar de una app a otra el formulario empiece limpio.
+  if (dialog.type === 'link')
+    return <LinkDialog key={dialog.link?.id ?? `new-${dialog.sectionId}`} d={dialog} onClose={closeDialog} />;
   return <ImportDialog d={dialog} onClose={closeDialog} />;
 }

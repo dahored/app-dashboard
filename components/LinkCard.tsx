@@ -36,7 +36,8 @@ function CardBody({
     ...r,
     item: data.links.find((l) => l.id === r.to)!,
   }));
-  const FirstIcon = related.length ? kindOf(related[0].kind).icon : null;
+  const secName = (sid: string) => data.sections.find((s) => s.id === sid)?.name ?? '';
+  const MAX_CHIPS = 6;
 
   const items: MenuItem[] = [
     {
@@ -62,15 +63,16 @@ function CardBody({
       ref={drag?.ref}
       style={{ ...drag?.style, ...(color ? { ['--c' as string]: color } : null) }}
       {...drag?.listeners}
-      className={`card${drag?.isDragging ? ' dragging' : ''}${link.favorite ? ' is-fav' : ''}`}
+      className={`card stack${drag?.isDragging ? ' dragging' : ''}${link.favorite ? ' is-fav' : ''}`}
     >
+      <div className="card-top">
       <a
         className="card-main"
         href={link.url}
         target="_blank"
         rel="noopener noreferrer"
         draggable={false}
-        title={link.note || link.url}
+        title={link.url}
         onClick={(e) => {
           if (wasJustDragged()) {
             e.preventDefault();
@@ -84,21 +86,6 @@ function CardBody({
           <span className="card-title">{link.title}</span>
           <span className="card-sub">
             <span className="trunc">{link.account || hostOf(link.url)}</span>
-            {related.length > 0 && (
-              <span
-                className="card-tag"
-                title={related
-                  .map((r) => {
-                    const sec = (sid: string) => data.sections.find((s) => s.id === sid)?.name ?? '';
-                    return `${relationLabel(r, sec(link.sectionId), sec(r.item.sectionId))} ${r.item.title}`;
-                  })
-                  .join('\n')}
-              >
-                {FirstIcon && <FirstIcon size={13} />}
-                <span className="trunc">{related[0].item.title}</span>
-                {related.length > 1 && <span className="card-more">+{related.length - 1}</span>}
-              </span>
-            )}
             {context && (
               <span className="card-tag">
                 <span className="dot" style={{ background: 'var(--c)' }} />
@@ -132,6 +119,45 @@ function CardBody({
         </button>
         <Menu items={items} label={`Opciones de ${link.title}`} small />
       </div>
+      </div>
+      {link.note && <p className="card-note">{link.note}</p>}
+      {related.length > 0 && (
+        <div className="card-links">
+          {related.slice(0, MAX_CHIPS).map((r) => {
+            const K = kindOf(r.kind).icon;
+            return (
+              <a
+                key={r.to}
+                className="link-chip"
+                href={r.item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                draggable={false}
+                title={`${relationLabel(r, secName(link.sectionId), secName(r.item.sectionId))} ${r.item.title}`}
+                onClick={(e) => {
+                  if (wasJustDragged()) e.preventDefault();
+                  else data.touchLinks([r.item.id]);
+                }}
+              >
+                <K size={13} className="link-chip-kind" />
+                <Favicon url={r.item.url} title={r.item.title} size={16} />
+                <span className="trunc">{r.item.title}</span>
+              </a>
+            );
+          })}
+          {related.length > MAX_CHIPS && (
+            <span
+              className="link-chip more"
+              title={related
+                .slice(MAX_CHIPS)
+                .map((r) => r.item.title)
+                .join(', ')}
+            >
+              +{related.length - MAX_CHIPS}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

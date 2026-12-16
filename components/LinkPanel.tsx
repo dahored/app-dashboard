@@ -22,6 +22,7 @@ export function LinkPanel({
   onEnabled,
   relations,
   onChange,
+  incomingIds = [],
 }: {
   selfId?: string;
   /** Seccion actual del acceso que se edita (para leer la direccion de los pagos). */
@@ -32,6 +33,8 @@ export function LinkPanel({
   onEnabled: (v: boolean) => void;
   relations: Relation[];
   onChange: (r: Relation[]) => void;
+  /** Apps que ya enlazan con esta desde su lado (no se pueden volver a elegir aqui). */
+  incomingIds?: string[];
 }) {
   const data = useData();
   const selfIsPayment = isPaymentSection(data.sections.find((s) => s.id === selfSectionId)?.name ?? '');
@@ -66,7 +69,8 @@ export function LinkPanel({
   const appOptions: SelectOption[] = appsHere.map((x) => ({
     value: x.id,
     label: x.title,
-    hint: x.account || hostOf(x.url),
+    hint: incomingIds.includes(x.id) ? 'Ya enlaza aquí' : x.account || hostOf(x.url),
+    disabled: incomingIds.includes(x.id),
     icon: <Favicon url={x.url} title={x.title} size={20} />,
   }));
   const selectedHere = relations.filter((r) => appsHere.some((x) => x.id === r.to)).map((r) => r.to);
