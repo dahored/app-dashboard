@@ -1,6 +1,20 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import {
+  autoUpdate,
+  flip,
+  FloatingFocusManager,
+  FloatingPortal,
+  offset,
+  shift,
+  useClick,
+  useDismiss,
+  useFloating,
+  useInteractions,
+  useListNavigation,
+  useRole,
+} from '@floating-ui/react';
 import { MoreHorizontal, type LucideIcon } from 'lucide-react';
 
 export type MenuItem = {
@@ -11,61 +25,87 @@ export type MenuItem = {
   disabled?: boolean;
 };
 
+/** Menu de opciones "···" con posicion flotante (Floating UI): se voltea si no cabe abajo. */
 export function Menu({ items, label, small }: { items: MenuItem[]; label: string; small?: boolean }) {
   const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const listRef = useRef<(HTMLElement | null)[]>([]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  const { refs, floatingStyles, context, placement } = useFloating({
+    open,
+    onOpenChange: setOpen,
+    placement: 'bottom-end',
+    whileElementsMounted: autoUpdate,
+    middleware: [offset(6), flip({ padding: 12 }), shift({ padding: 12 })],
+  });
+
+  const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions([
+    useClick(context),
+    useDismiss(context),
+    useRole(context, { role: 'menu' }),
+    useListNavigation(context, {
+      listRef,
+      activeIndex: active,
+      onNavigate: setActive,
+      loop: true,
+      disabledIndices: items.flatMap((it, i) => (it.disabled ? [i] : [])),
+    }),
+  ]);
 
   return (
-    <div className={`menu${open ? ' is-open' : ''}`} ref={root}>
+    <div className={`menu${open ? ' is-open' : ''}`}>
       <button
         type="button"
+        ref={refs.setReference}
         className={`icon-btn${small ? ' sm' : ''}`}
         aria-label={label}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setOpen((o) => !o);
-        }}
+        {...getReferenceProps({
+          onClick: (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          },
+        })}
       >
         <MoreHorizontal size={18} />
       </button>
       {open && (
-        <div className="menu-pop" role="menu">
-          {items.map((it) => (
-            <button
-              key={it.label}
-              type="button"
-              role="menuitem"
-              disabled={it.disabled}
-              className={`menu-item${it.danger ? ' danger' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setOpen(false);
-                it.onSelect();
-              }}
+        <FloatingPortal>
+          <FloatingFocusManager context={context} modal={false} initialFocus={-1}>
+            <div
+              ref={refs.setFloating}
+              style={floatingStyles}
+              className="menu-pop"
+              data-popover
+              data-side={placement.split('-')[0]}
+              {...getFloatingProps()}
             >
-              <it.icon size={16} />
-              {it.label}
-            </button>
-          ))}
-        </div>
+              {items.map((it, i) => (
+                <button
+                  key={it.label}
+                  type="button"
+                  role="menuitem"
+                  disabled={it.disabled}
+                  tabIndex={active === i ? 0 : -1}
+                  ref={(node) => {
+                    listRef.current[i] = node;
+                  }}
+                  className={`menu-item${it.danger ? ' danger' : ''}${active === i ? ' active' : ''}`}
+                  {...getItemProps({
+                    onClick: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setOpen(false);
+                      it.onSelect();
+                    },
+                  })}
+                >
+                  <it.icon size={16} />
+                  {it.label}
+                </button>
+              ))}
+            </div>
+          </FloatingFocusManager>
+        </FloatingPortal>
       )}
     </div>
   );

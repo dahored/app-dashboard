@@ -4,9 +4,11 @@ import { useMemo, useState } from 'react';
 import { Check, Download, Plus, X, type LucideIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useData } from '@/lib/data';
-import { guessSpaceIcon, SPACE_ICONS } from '@/lib/icons';
+import { guessSpaceIcon, sectionIcon, SPACE_ICONS } from '@/lib/icons';
+import { Favicon } from './Favicon';
+import { Select, type SelectOption } from './Select';
 import { SPACE_COLORS } from '@/lib/types';
-import { isValidUrl, normalizeUrl, titleFromUrl } from '@/lib/util';
+import { hostOf, isValidUrl, normalizeUrl, titleFromUrl } from '@/lib/util';
 import { Modal } from './Modal';
 import { useUI, type Dialog } from './ui';
 
@@ -155,13 +157,55 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
   const [payoutId, setPayoutId] = useState<string>(l?.payoutId ?? '');
   const [touched, setTouched] = useState(false);
 
-  const spaceName = (id: string) => data.spaces.find((s) => s.id === id)?.name ?? '';
   const hasChildren = !!l && data.links.some((x) => x.parentId === l.id);
   const parents = useMemo(
     () => data.links.filter((x) => x.sectionId === sectionId && !x.parentId && x.id !== l?.id),
     [data.links, sectionId, l?.id],
   );
   const payouts = useMemo(() => data.links.filter((x) => !x.parentId && x.id !== l?.id), [data.links, l?.id]);
+
+  const spaceOf = (id: string) => data.spaces.find((s) => s.id === id);
+  const sectionName = (id: string) => data.sections.find((s) => s.id === id)?.name ?? '';
+  const linkOption = (p: (typeof data.links)[number], group?: string): SelectOption => ({
+    value: p.id,
+    label: p.title,
+    hint: p.account || hostOf(p.url),
+    group,
+    icon: <Favicon url={p.url} title={p.title} size={20} />,
+  });
+
+  // Secciones agrupadas por espacio, en el orden de la barra lateral.
+  const sectionOptions: SelectOption[] = data.spaces.flatMap((sp) =>
+    data.sections
+      .filter((s) => s.spaceId === sp.id)
+      .map((s) => {
+        const Icon = sectionIcon(s.name);
+        return {
+          value: s.id,
+          label: s.name,
+          group: sp.name,
+          icon: <Icon size={17} style={{ color: sp.color }} />,
+        };
+      }),
+  );
+
+  const parentOptions: SelectOption[] = [{ value: '', label: 'Ninguna' }, ...parents.map((p) => linkOption(p))];
+
+  // Primero los accesos de secciones de pagos; agrupados por espacio y seccion.
+  const isPaySection = (id: string) => /pago|cobro|banco|finan|dinero/i.test(sectionName(id));
+  const payoutOptions: SelectOption[] = [
+    { value: '', label: 'Ninguno' },
+    ...[...payouts]
+      .sort((a, b) => Number(isPaySection(b.sectionId)) - Number(isPaySection(a.sectionId)))
+      .sort((a, b) =>
+        isPaySection(a.sectionId) === isPaySection(b.sectionId)
+          ? `${spaceOf(a.spaceId)?.name}/${sectionName(a.sectionId)}`.localeCompare(
+              `${spaceOf(b.spaceId)?.name}/${sectionName(b.sectionId)}`,
+            )
+          : 0,
+      )
+      .map((p) => linkOption(p, `${spaceOf(p.spaceId)?.name ?? ''} / ${sectionName(p.sectionId)}`)),
+  ];
 
   const urlOk = isValidUrl(url);
   const ok = urlOk && title.trim().length > 0;
@@ -233,43 +277,24 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
             maxLength={60}
           />
         </label>
-        <label className="field">
+        <div className="field">
           <span>Sección</span>
-          <select className="input" value={sectionId} onChange={(e) => setSectionId(e.target.value)}>
-            {data.sections.map((s) => (
-              <option key={s.id} value={s.id}>
-                {spaceName(s.spaceId)} / {s.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
+          <Select label="Sección" value={sectionId} onChange={setSectionId} options={sectionOptions} />
+        </div>
+        <div className="field">
           <span>Subcuenta de</span>
-          <select
-            className="input"
+          <Select
+            label="Subcuenta de"
             value={parentId}
-            onChange={(e) => setParentId(e.target.value)}
+            onChange={setParentId}
+            options={parentOptions}
             disabled={hasChildren || !parents.length}
-          >
-            <option value="">Ninguna</option>
-            {parents.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
+          />
+        </div>
+        <div className="field">
           <span>Te pagan en</span>
-          <select className="input" value={payoutId} onChange={(e) => setPayoutId(e.target.value)}>
-            <option value="">Ninguno</option>
-            {payouts.map((p) => (
-              <option key={p.id} value={p.id}>
-                {spaceName(p.spaceId)} / {p.title}
-              </option>
-            ))}
-          </select>
-        </label>
+          <Select label="Te pagan en" value={payoutId} onChange={setPayoutId} options={payoutOptions} />
+        </div>
         <label className="field">
           <span>Etiquetas</span>
           <input

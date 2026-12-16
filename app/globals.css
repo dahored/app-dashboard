@@ -902,18 +902,22 @@ kbd {
 }
 
 .menu-pop {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 20;
+  z-index: 70;
   min-width: 216px;
   padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   box-shadow: var(--shadow-pop);
-  transform-origin: top right;
   animation: pop 0.14s var(--ease);
+}
+
+.menu-item.active:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.menu-item:focus-visible {
+  outline: none;
 }
 
 .menu-item {
@@ -1111,6 +1115,153 @@ select.input {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238d93a1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 13px center;
+}
+
+/* ---------- Selector (Floating UI) ---------- */
+
+.select-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-trigger:disabled {
+  cursor: not-allowed;
+}
+
+.select-trigger.open {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.select-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-value.empty {
+  color: var(--faint);
+}
+
+.select-chevron {
+  color: var(--faint);
+  transition: transform 0.18s var(--ease);
+}
+
+.select-trigger.open .select-chevron {
+  transform: rotate(180deg);
+}
+
+.select-pop {
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+  animation: pop 0.14s var(--ease);
+}
+
+.select-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--faint);
+  flex: none;
+}
+
+.select-search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.select-list {
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.select-group {
+  padding: 10px 10px 4px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--faint);
+}
+
+.select-group:first-child {
+  padding-top: 4px;
+}
+
+.select-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 15px;
+  text-align: left;
+  color: var(--text);
+}
+
+.select-opt:focus-visible {
+  outline: none;
+}
+
+.select-opt.active {
+  background: var(--surface-2);
+}
+
+.select-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.select-opt.selected .select-label {
+  font-weight: 600;
+}
+
+.select-hint {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-check {
+  margin-left: auto;
+  color: var(--accent);
+  visibility: hidden;
+}
+
+.select-opt.selected .select-check {
+  visibility: visible;
+}
+
+.select-empty {
+  padding: 16px 10px;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
 }
 
 .swatches {

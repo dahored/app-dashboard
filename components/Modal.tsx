@@ -23,6 +23,8 @@ export function Modal({
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
+      // Si hay una lista o menu flotante abierto, ese se encarga de Escape y del foco.
+      if (document.querySelector('[data-popover]')) return;
       if (e.key === 'Escape') {
         e.stopPropagation();
         onClose();
