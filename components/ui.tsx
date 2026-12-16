@@ -2,7 +2,9 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import type { LinkItem, Section, Space } from '@/lib/types';
-import { Trash2, X } from 'lucide-react';
+import { ExternalLink, ShieldAlert, Trash2, X } from 'lucide-react';
+import { hostOf } from '@/lib/util';
+import { Favicon } from './Favicon';
 import { Modal } from './Modal';
 
 export type Dialog =
@@ -19,6 +21,8 @@ type UI = {
   closeDialog: () => void;
   confirm: (o: ConfirmOpts) => Promise<boolean>;
   toast: (msg: string) => void;
+  /** Accesos que el navegador no dejo abrir en "Abrir todo". */
+  showBlocked: (links: LinkItem[]) => void;
   paletteOpen: boolean;
   setPaletteOpen: (v: boolean) => void;
 };
@@ -30,6 +34,7 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [ask, setAsk] = useState<ConfirmOpts | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState<LinkItem[] | null>(null);
   const resolver = useRef<((v: boolean) => void) | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -59,6 +64,7 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
       closeDialog: () => setDialog(null),
       confirm,
       toast,
+      showBlocked: setBlocked,
       paletteOpen,
       setPaletteOpen,
     }),
@@ -88,6 +94,45 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
           }
         >
           <p className="confirm-text">{ask.body}</p>
+        </Modal>
+      )}
+      {blocked && (
+        <Modal
+          title={blocked.length === 1 ? 'Chrome bloqueó 1 pestaña' : `Chrome bloqueó ${blocked.length} pestañas`}
+          width={520}
+          onClose={() => setBlocked(null)}
+          footer={
+            <button type="button" className="btn primary" onClick={() => setBlocked(null)}>
+              <X size={16} />
+              Cerrar
+            </button>
+          }
+        >
+          <div className="blocked-help">
+            <ShieldAlert size={20} />
+            <p>
+              El navegador solo deja abrir una pestaña por clic. Para que <b>Abrir todo</b> funcione siempre, permite
+              las ventanas emergentes de este sitio una sola vez: en la barra de direcciones toca el icono de ventana
+              bloqueada, elige <b>Permitir siempre</b> y listo.
+            </p>
+          </div>
+          <div className="blocked-list">
+            {blocked.map((l) => (
+              <a
+                key={l.id}
+                className="blocked-row"
+                href={l.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setBlocked((b) => (b && b.length > 1 ? b.filter((x) => x.id !== l.id) : null))}
+              >
+                <Favicon url={l.url} title={l.title} size={22} />
+                <span className="blocked-title">{l.title}</span>
+                <span className="blocked-host">{l.account || hostOf(l.url)}</span>
+                <ExternalLink size={16} />
+              </a>
+            ))}
+          </div>
         </Modal>
       )}
       {toastMsg && (

@@ -260,9 +260,9 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
           </select>
         </label>
         <label className="field">
-          <span>Dónde paga</span>
+          <span>Te pagan en</span>
           <select className="input" value={payoutId} onChange={(e) => setPayoutId(e.target.value)}>
-            <option value="">Sin definir</option>
+            <option value="">Ninguno</option>
             {payouts.map((p) => (
               <option key={p.id} value={p.id}>
                 {spaceName(p.spaceId)} / {p.title}
@@ -279,6 +279,10 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
             placeholder="separadas por coma"
           />
         </label>
+        <p className="field-hint span-2">
+          <b>Te pagan en</b> enlaza este acceso con la plataforma donde recibes el dinero, por ejemplo Clipea con Whop.
+          Se muestra en la tarjeta junto al icono de billetera.
+        </p>
         <label className="field span-2">
           <span>Nota</span>
           <textarea

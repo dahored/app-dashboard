@@ -14,13 +14,24 @@ export function useActions() {
   const openAll = useCallback(
     (items: LinkItem[]) => {
       if (!items.length) return;
-      for (const l of items) window.open(l.url, '_blank', 'noopener,noreferrer');
-      data.touchLinks(items.map((l) => l.id));
-      if (items.length > 1) {
-        ui.toast(
-          `Abriendo ${items.length} pestañas. Si solo se abrió una, permite las ventanas emergentes de este sitio.`,
-        );
+      const opened: string[] = [];
+      const blocked: LinkItem[] = [];
+      for (const l of items) {
+        // Sin "noopener" para poder saber si Chrome la bloqueo (devuelve null);
+        // se corta el vinculo con esta pestana justo despues.
+        const w = window.open(l.url, '_blank');
+        if (w) {
+          try {
+            w.opener = null;
+          } catch {}
+          opened.push(l.id);
+        } else {
+          blocked.push(l);
+        }
       }
+      if (opened.length) data.touchLinks(opened);
+      if (blocked.length) ui.showBlocked(blocked);
+      else if (items.length > 1) ui.toast(`Se abrieron ${items.length} pestañas.`);
     },
     [data, ui],
   );
