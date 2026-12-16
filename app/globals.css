@@ -619,6 +619,48 @@ kbd {
   background: transparent;
 }
 
+/* Fila de espacio: el icono (boton) abre las secciones y el nombre (enlace) navega.
+   Mismas medidas que antes: icono centrado a 19 px y nombre a 40 px. */
+.nav-item.space-row {
+  gap: 0;
+  padding: 0;
+}
+
+.nav-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 5px;
+  flex: none;
+  border-radius: 8px;
+  transition:
+    background 0.12s,
+    transform 0.12s var(--ease);
+}
+
+.nav-icon-btn:not(:disabled):hover {
+  background: color-mix(in srgb, var(--c, var(--accent)) 16%, transparent);
+}
+
+.nav-icon-btn:not(:disabled):active {
+  transform: scale(0.9);
+}
+
+.nav-icon-btn:disabled {
+  cursor: default;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px 0 7px;
+}
+
 .nav-item.current {
   color: var(--text);
   font-weight: 650;

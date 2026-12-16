@@ -12,35 +12,62 @@ import { Logo } from './Logo';
 import { SortableList, useSortableItem, wasJustDragged } from './Sortable';
 import { useUI } from './ui';
 
-function SpaceRow({ space, active, onNavigate }: { space: Space; active: boolean; onNavigate: () => void }) {
+function SpaceRow({
+  space,
+  active,
+  expanded,
+  onToggle,
+  onNavigate,
+}: {
+  space: Space;
+  active: boolean;
+  /** Abierto o cerrado a mano con el icono; si no se ha tocado, se abre el espacio actual. */
+  expanded: boolean | undefined;
+  onToggle: (open: boolean) => void;
+  onNavigate: () => void;
+}) {
   const data = useData();
   const params = useSearchParams();
   const drag = useSortableItem(space.id);
   const sections = data.sections.filter((s) => s.spaceId === space.id);
   const count = data.links.filter((l) => l.spaceId === space.id).length;
   const current = params.get('section');
+  const isOpen = sections.length > 0 && (expanded ?? active);
 
   return (
     <li
       ref={drag.ref}
       style={{ ...drag.style, ['--c' as string]: space.color }}
-      className={`nav-group${active && sections.length ? ' open' : ''}${drag.isDragging ? ' dragging' : ''}`}
+      className={`nav-group${isOpen ? ' open' : ''}${drag.isDragging ? ' dragging' : ''}`}
     >
-      <Link
-        href={`/s/${space.id}`}
-        className={`nav-item${active ? ' current' : ''}${active && !current ? ' active' : ''}`}
-        draggable={false}
-        {...drag.listeners}
-        onClick={(e) => {
-          if (wasJustDragged()) e.preventDefault();
-          else onNavigate();
-        }}
-      >
-        <SpaceIcon icon={space.icon} size={18} />
-        <span className="nav-label">{space.name}</span>
-        <span className="nav-count">{count}</span>
-      </Link>
-      {active && sections.length > 0 && (
+      <div className={`nav-item space-row${active ? ' current' : ''}${active && !current ? ' active' : ''}`}>
+        {/* El icono abre o cierra las secciones sin salir de la pagina. */}
+        <button
+          type="button"
+          className="nav-icon-btn"
+          disabled={!sections.length}
+          aria-expanded={sections.length ? isOpen : undefined}
+          aria-label={`${isOpen ? 'Ocultar' : 'Mostrar'} secciones de ${space.name}`}
+          title={sections.length ? (isOpen ? 'Ocultar secciones' : 'Mostrar secciones') : undefined}
+          onClick={() => onToggle(!isOpen)}
+        >
+          <SpaceIcon icon={space.icon} size={18} />
+        </button>
+        <Link
+          href={`/s/${space.id}`}
+          className="nav-link"
+          draggable={false}
+          {...drag.listeners}
+          onClick={(e) => {
+            if (wasJustDragged()) e.preventDefault();
+            else onNavigate();
+          }}
+        >
+          <span className="nav-label">{space.name}</span>
+          <span className="nav-count">{count}</span>
+        </Link>
+      </div>
+      {isOpen && (
         <ul className="nav-sub">
           {sections.map((s) => {
             const Icon = sectionIcon(s.name);
@@ -70,6 +97,21 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const ui = useUI();
   const pathname = usePathname();
   const [dark, setDark] = useState(false);
+  // Espacios abiertos o cerrados con el icono; se recuerda en este navegador.
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    try {
+      setExpanded(JSON.parse(localStorage.getItem('app-dashboard:nav') ?? '{}'));
+    } catch {}
+  }, []);
+  const toggleSpace = (id: string, open: boolean) =>
+    setExpanded((prev) => {
+      const next = { ...prev, [id]: open };
+      try {
+        localStorage.setItem('app-dashboard:nav', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
 
   useEffect(() => setDark(document.documentElement.dataset.theme === 'dark'), []);
 
@@ -137,7 +179,14 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
             >
               <ul className="nav-list">
                 {data.spaces.map((s) => (
-                  <SpaceRow key={s.id} space={s} active={pathname === `/s/${s.id}`} onNavigate={onClose} />
+                  <SpaceRow
+                    key={s.id}
+                    space={s}
+                    active={pathname === `/s/${s.id}`}
+                    expanded={expanded[s.id]}
+                    onToggle={(open) => toggleSpace(s.id, open)}
+                    onNavigate={onClose}
+                  />
                 ))}
               </ul>
             </SortableList>
