@@ -130,12 +130,14 @@ export default function SpacePage() {
   if (!space) {
     return (
       <div className="empty-page">
-        <h1>Este espacio no existe</h1>
-        <p>Puede que lo hayas borrado desde otro dispositivo.</p>
-        <div className="row">
-          <Link className="btn primary" href="/">
-            Ir a Inicio
-          </Link>
+        <div className="empty-card">
+          <h1>Este espacio no existe</h1>
+          <p>Puede que lo hayas borrado desde otro dispositivo.</p>
+          <div className="row">
+            <Link className="btn primary" href="/">
+              Ir a Inicio
+            </Link>
+          </div>
         </div>
       </div>
     );

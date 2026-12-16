@@ -36,19 +36,33 @@ export default function HomePage() {
   if (data.spaces.length === 0) {
     return (
       <div className="empty-page">
-        <h1>Empieza por crear un espacio</h1>
-        <p>
-          Un espacio agrupa un área de tu trabajo, por ejemplo Clipping. Dentro creas secciones como
-          Plataformas, Pagos y Cuentas, y en cada una guardas tus accesos.
-        </p>
-        <div className="row">
-          <button type="button" className="btn primary" onClick={() => ui.openDialog({ type: 'space' })}>
-            <Plus size={15} />
-            Nuevo espacio
-          </button>
-          <button type="button" className="btn" onClick={() => data.seedTemplate()}>
-            Usar estructura sugerida
-          </button>
+        <div className="empty-card">
+          <span className="brand-mark lg" aria-hidden />
+          <h1>Empieza por crear un espacio</h1>
+          <p>Organiza tus pestañas en tres niveles. Todo lo creas, renombras y ordenas tú.</p>
+          <div className="empty-steps">
+            <div className="empty-step" style={{ ['--c' as string]: '#f5437f' }}>
+              <b>1. Espacio</b>
+              <span>Clipping, Streaming…</span>
+            </div>
+            <div className="empty-step" style={{ ['--c' as string]: '#7c5cf6' }}>
+              <b>2. Secciones</b>
+              <span>Plataformas, Pagos, Cuentas</span>
+            </div>
+            <div className="empty-step" style={{ ['--c' as string]: '#3b82f6' }}>
+              <b>3. Accesos</b>
+              <span>Tus enlaces y cuentas</span>
+            </div>
+          </div>
+          <div className="row">
+            <button type="button" className="btn primary" onClick={() => ui.openDialog({ type: 'space' })}>
+              <Plus size={15} />
+              Nuevo espacio
+            </button>
+            <button type="button" className="btn" onClick={() => data.seedTemplate()}>
+              Usar estructura sugerida
+            </button>
+          </div>
         </div>
       </div>
     );

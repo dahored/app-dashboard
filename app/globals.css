@@ -29,6 +29,7 @@
   --radius-sm: 12px;
   --side-w: 256px;
   --pad: 32px;
+  --content-w: 1320px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -285,8 +286,11 @@ kbd {
   min-height: 100vh;
 }
 
+/* En pantallas muy anchas el contenido se centra con un ancho maximo,
+   en vez de estirarse y dejar un hueco enorme a la derecha. */
 .content {
-  padding: 24px var(--pad) 48px;
+  --gutter: max(var(--pad), calc((100% - var(--content-w)) / 2));
+  padding: 24px var(--gutter) 48px;
 }
 
 .topbar {
@@ -298,7 +302,7 @@ kbd {
 }
 
 .notice {
-  padding: 8px var(--pad);
+  padding: 8px max(var(--pad), calc((100% - var(--content-w)) / 2));
   font-size: 13px;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
@@ -726,18 +730,64 @@ kbd {
   border-color: var(--faint);
 }
 
+/* Estado vacio: una tarjeta centrada en el area de contenido. */
 .empty-page {
-  max-width: 520px;
-  padding-top: 8vh;
+  min-height: calc(100vh - 160px);
   display: grid;
-  gap: 12px;
+  place-items: center;
 }
 
-.empty-page p {
+.empty-card {
+  width: 100%;
+  max-width: 640px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+
+.empty-card > .brand-mark {
+  margin-bottom: 4px;
+}
+
+.empty-card p {
+  max-width: 440px;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.55;
-  margin-bottom: 8px;
+}
+
+.empty-steps {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.empty-step {
+  display: grid;
+  gap: 2px;
+  padding: 14px 12px;
+  background: color-mix(in srgb, var(--c) 7%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--c) 18%, var(--border));
+  border-radius: var(--radius);
+}
+
+.empty-step b {
+  font-size: 13px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--c) 70%, var(--text));
+}
+
+.empty-step span {
+  font-size: 12px;
+  color: var(--muted);
 }
 
 /* ---------- Menu desplegable ---------- */
@@ -1294,6 +1344,27 @@ select.input {
 }
 
 @media (max-width: 560px) {
+  .empty-page {
+    min-height: calc(100vh - 220px);
+  }
+
+  .empty-card {
+    padding: 24px 16px;
+  }
+
+  .empty-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .empty-card .row {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .empty-card .row .btn {
+    width: 100%;
+  }
+
   .grid,
   .form-grid {
     grid-template-columns: 1fr;
