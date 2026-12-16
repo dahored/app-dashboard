@@ -915,9 +915,9 @@ kbd {
   gap: 6px;
   height: 32px;
   padding: 0 9px 0 10px;
-  border: 1px solid color-mix(in srgb, var(--c, var(--faint)) 28%, var(--border));
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--c, var(--faint)) 11%, var(--surface));
+  background: var(--surface-2);
   transition:
     border-color 0.12s,
     background 0.12s,
@@ -925,8 +925,13 @@ kbd {
 }
 
 .link-chip:hover {
-  border-color: color-mix(in srgb, var(--c, var(--faint)) 55%, var(--border));
-  background: color-mix(in srgb, var(--c, var(--faint)) 18%, var(--surface));
+  border-color: var(--border-strong);
+  background: var(--surface-3);
+}
+
+/* La inicial de respaldo del logo no toma el color del espacio. */
+.link-chip .favicon.letter {
+  --c: var(--accent);
 }
 
 .link-chip:active {
