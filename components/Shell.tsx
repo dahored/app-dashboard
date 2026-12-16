@@ -7,6 +7,7 @@ import { DataProvider, useData } from '@/lib/data';
 import { CommandPalette } from './CommandPalette';
 import { Dialogs } from './Dialogs';
 import { Login } from './Login';
+import { PageSkeleton, Splash } from './Loading';
 import { Logo } from './Logo';
 import { Sidebar } from './Sidebar';
 import { UIProvider, useUI } from './ui';
@@ -52,7 +53,7 @@ function Frame({ children }: { children: React.ReactNode }) {
           </div>
         )}
         {data.failed && <div className="notice error">{data.failed}</div>}
-        <div className="content">{data.ready ? <Suspense>{children}</Suspense> : <div className="loading" />}</div>
+        <div className="content">{data.ready ? <Suspense>{children}</Suspense> : <PageSkeleton />}</div>
       </div>
       <Dialogs />
       {ui.paletteOpen && <CommandPalette />}
@@ -62,7 +63,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="splash" />;
+  if (loading) return <Splash />;
   if (!user) return <Login />;
   return (
     <DataProvider>

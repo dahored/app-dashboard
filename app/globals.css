@@ -322,9 +322,194 @@ kbd {
   color: var(--danger);
 }
 
-.loading,
+/* ---------- Carga ---------- */
+
 .splash {
-  height: 60vh;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  animation: fade 0.3s ease-out;
+}
+
+.splash-mark {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+
+.splash-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+/* El logo se arma compartimento por compartimento, en bucle. */
+.logo.animated .logo-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cell 1.6s var(--ease) infinite;
+}
+
+.logo.animated .logo-cell:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.logo.animated .logo-cell:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.logo.animated .logo-cell:nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+@keyframes cell {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 0.35;
+    transform: scale(0.78);
+  }
+}
+
+/* Esqueletos: bloques con un brillo que recorre de izquierda a derecha. */
+.sk {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--surface) 70%, transparent) 50%,
+      transparent 100%
+    )
+    var(--surface-3);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.sk-card {
+  pointer-events: none;
+}
+
+.sk-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.sk-lines {
+  flex: 1;
+  gap: 8px;
+}
+
+.sk-line {
+  height: 12px;
+}
+
+.sk-line.sm {
+  height: 10px;
+}
+
+.sk-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.sk-chip {
+  width: 58px;
+  height: 32px;
+  border-radius: 999px;
+}
+
+.sk-title {
+  width: 140px;
+  height: 18px;
+}
+
+.sk-btn {
+  width: 96px;
+  height: var(--h-sm);
+  border-radius: 999px;
+}
+
+.sk-btn.lg {
+  width: 150px;
+  height: var(--h);
+}
+
+.sk-h1 {
+  width: 200px;
+  height: 32px;
+}
+
+.sk-stat {
+  --c: var(--faint);
+}
+
+.nav-skeleton {
+  display: grid;
+  gap: 2px;
+}
+
+.nav-skeleton .nav-item {
+  pointer-events: none;
+}
+
+.nav-skeleton .sk-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+}
+
+.sk-num {
+  width: 44px;
+  height: 28px;
+  margin-top: 6px;
+}
+
+.page-skeleton {
+  animation: fade 0.25s ease-out;
+}
+
+/* Logo de un sitio mientras se descarga. */
+.favicon.is-loading {
+  background: var(--surface-3);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.spinner {
+  display: inline-block;
+  flex: none;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--text);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ---------- Barra lateral ---------- */

@@ -117,7 +117,16 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
             </button>
           </div>
 
-          {data.spaces.length === 0 ? (
+          {!data.ready ? (
+            <div className="nav-skeleton" aria-hidden>
+              {[64, 52, 70].map((w) => (
+                <div key={w} className="nav-item">
+                  <span className="sk sk-icon" />
+                  <span className="sk sk-line" style={{ width: `${w}%` }} />
+                </div>
+              ))}
+            </div>
+          ) : data.spaces.length === 0 ? (
             <p className="nav-empty">Aún no tienes espacios.</p>
           ) : (
             <SortableList

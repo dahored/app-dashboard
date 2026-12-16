@@ -1,7 +1,9 @@
 'use client';
 
 import { ExternalLink, Plus, ShieldCheck, Wallet } from 'lucide-react';
+import { useState } from 'react';
 import { useAuth } from '@/lib/auth';
+import { Spinner } from './Loading';
 import { Favicon } from './Favicon';
 import { Logo } from './Logo';
 
@@ -13,6 +15,15 @@ const PREVIEW = [
 
 export function Login() {
   const { signIn, error } = useAuth();
+  const [pending, setPending] = useState(false);
+  const start = async () => {
+    setPending(true);
+    try {
+      await signIn();
+    } finally {
+      setPending(false);
+    }
+  };
   return (
     <main className="login">
       <section className="login-main">
@@ -23,9 +34,9 @@ export function Login() {
           </div>
           <h1>Todas tus pestañas, en orden.</h1>
           <p>Tus plataformas, cuentas y pagos agrupados por espacio. Un clic abre lo que necesitas.</p>
-          <button type="button" className="btn provider" onClick={signIn}>
-            <Favicon url="https://google.com" title="G" size={20} />
-            Continuar con Google
+          <button type="button" className="btn provider" onClick={start} disabled={pending} aria-busy={pending}>
+            {pending ? <Spinner size={18} /> : <Favicon url="https://google.com" title="G" size={20} />}
+            {pending ? 'Conectando con Google…' : 'Continuar con Google'}
           </button>
           {error && <p className="login-error">{error}</p>}
           <p className="login-note">
