@@ -24,6 +24,7 @@ type Data = {
   updateSection(id: string, name: string): Promise<void>;
   deleteSection(id: string): Promise<void>;
   moveSection(id: string, dir: -1 | 1): Promise<void>;
+  moveSectionToSpace(id: string, spaceId: string): Promise<void>;
   createLinks(items: LinkInput[]): Promise<void>;
   updateLink(id: string, patch: Partial<Omit<LinkItem, 'id'>>): Promise<void>;
   deleteLink(id: string): Promise<void>;
@@ -126,6 +127,21 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           ...links.filter((l) => l.sectionId === id).map((l) => ({ type: 'delete' as const, col: 'links' as const, id: l.id })),
           { type: 'delete', col: 'sections', id },
         ]),
+      async moveSectionToSpace(id, spaceId) {
+        const ops: Op[] = [
+          {
+            type: 'update',
+            col: 'sections',
+            id,
+            data: { spaceId, order: nextOrder(sections.filter((s) => s.spaceId === spaceId)) },
+          },
+          // Sus accesos (y subcuentas) se van con ella; los enlaces entre apps no cambian.
+          ...links
+            .filter((l) => l.sectionId === id)
+            .map((l) => ({ type: 'update' as const, col: 'links' as const, id: l.id, data: { spaceId } })),
+        ];
+        await write(ops);
+      },
       async moveSection(id, dir) {
         const me = sections.find((s) => s.id === id);
         if (!me) return;

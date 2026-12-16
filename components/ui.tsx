@@ -11,7 +11,8 @@ export type Dialog =
   | { type: 'space'; space?: Space }
   | { type: 'section'; spaceId: string; section?: Section }
   | { type: 'link'; spaceId: string; sectionId: string; parentId?: string | null; link?: LinkItem }
-  | { type: 'import'; spaceId: string; sectionId: string };
+  | { type: 'import'; spaceId: string; sectionId: string }
+  | { type: 'moveSection'; section: Section };
 
 type ConfirmOpts = { title: string; body: React.ReactNode; action: string };
 

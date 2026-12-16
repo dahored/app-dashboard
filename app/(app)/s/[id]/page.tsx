@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { ArrowDown, ArrowUp, CornerDownRight, ExternalLink, Home, ListPlus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, FolderInput, CornerDownRight, ExternalLink, Home, ListPlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useActions } from '@/components/actions';
 import { hasCardBody, SortableLinkCard } from '@/components/LinkCard';
 import { Menu } from '@/components/Menu';
@@ -57,6 +57,11 @@ function SectionBlock({ section, index, total }: { section: Section; index: numb
               label: 'Renombrar',
               icon: Pencil,
               onSelect: () => ui.openDialog({ type: 'section', spaceId: section.spaceId, section }),
+            },
+            {
+              label: 'Mover a otro espacio',
+              icon: FolderInput,
+              onSelect: () => ui.openDialog({ type: 'moveSection', section }),
             },
             { label: 'Subir', icon: ArrowUp, disabled: index === 0, onSelect: () => data.moveSection(section.id, -1) },
             {

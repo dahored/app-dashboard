@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check, Download, Pencil, Plus, X, type LucideIcon } from 'lucide-react';
+import { Check, Download, FolderInput, Pencil, Plus, X, type LucideIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useData } from '@/lib/data';
-import { guessSpaceIcon, sectionIcon, SPACE_ICONS } from '@/lib/icons';
+import { guessSpaceIcon, sectionIcon, SPACE_ICONS, SpaceIcon } from '@/lib/icons';
 import { Favicon } from './Favicon';
 import { LinkPanel } from './LinkPanel';
 import { Select, type SelectOption } from './Select';
@@ -392,6 +392,78 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
   );
 }
 
+function MoveSectionDialog({ d, onClose }: { d: Of<'moveSection'>; onClose: () => void }) {
+  const data = useData();
+  const ui = useUI();
+  const router = useRouter();
+  const others = data.spaces.filter((s) => s.id !== d.section.spaceId);
+  const [target, setTarget] = useState<string>(others[0]?.id ?? '__new');
+  const [newName, setNewName] = useState('');
+  const count = data.links.filter((l) => l.sectionId === d.section.id).length;
+  const options: SelectOption[] = [
+    ...others.map((s) => ({
+      value: s.id,
+      label: s.name,
+      icon: (
+        <span style={{ ['--c' as string]: s.color, display: 'grid' }}>
+          <SpaceIcon icon={s.icon} size={18} />
+        </span>
+      ),
+    })),
+    { value: '__new', label: 'Nuevo espacio…', icon: <Plus size={17} /> },
+  ];
+  const ok = target === '__new' ? newName.trim().length > 0 : !!target;
+
+  const submit = async () => {
+    if (!ok) return;
+    let spaceId = target;
+    let spaceName = data.spaces.find((s) => s.id === target)?.name ?? '';
+    if (target === '__new') {
+      spaceName = newName.trim();
+      const color = SPACE_COLORS[(data.spaces.length * 2 + 1) % SPACE_COLORS.length];
+      spaceId = await data.createSpace(spaceName, color, guessSpaceIcon(spaceName));
+    }
+    onClose();
+    await data.moveSectionToSpace(d.section.id, spaceId);
+    ui.toast(`${d.section.name} se movió a ${spaceName}.`);
+    router.push(`/s/${spaceId}?section=${d.section.id}`);
+  };
+
+  return (
+    <Modal
+      title={`Mover "${d.section.name}"`}
+      onClose={onClose}
+      onSubmit={submit}
+      footer={<Footer onClose={onClose} label="Mover" disabled={!ok} icon={FolderInput} />}
+    >
+      <div className="field">
+        <span>Espacio de destino</span>
+        <Select label="Espacio de destino" value={target} onChange={setTarget} options={options} />
+      </div>
+      {target === '__new' && (
+        <label className="field">
+          <span>Nombre del espacio nuevo</span>
+          <input
+            className="input"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Finanzas, Herramientas…"
+            maxLength={40}
+            autoFocus
+          />
+        </label>
+      )}
+      <p className="field-hint">
+        {count === 0
+          ? 'La sección está vacía.'
+          : count === 1
+            ? 'Se mueve con su acceso. Sus enlaces con otras apps se conservan.'
+            : `Se mueve con sus ${count} accesos. Sus enlaces con otras apps se conservan.`}
+      </p>
+    </Modal>
+  );
+}
+
 function ImportDialog({ d, onClose }: { d: Of<'import'>; onClose: () => void }) {
   const data = useData();
   const [text, setText] = useState('');
@@ -459,5 +531,6 @@ export function Dialogs() {
   // La key hace que al saltar de una app a otra el formulario empiece limpio.
   if (dialog.type === 'link')
     return <LinkDialog key={dialog.link?.id ?? `new-${dialog.sectionId}`} d={dialog} onClose={closeDialog} />;
+  if (dialog.type === 'moveSection') return <MoveSectionDialog d={dialog} onClose={closeDialog} />;
   return <ImportDialog d={dialog} onClose={closeDialog} />;
 }
