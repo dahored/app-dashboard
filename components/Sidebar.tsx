@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Home, LogOut, Plus, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Home, LogOut, Moon, Plus, Search, Sun } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useData } from '@/lib/data';
 import type { Space } from '@/lib/types';
@@ -18,7 +19,11 @@ function SpaceRow({ space, active, onNavigate }: { space: Space; active: boolean
   const current = params.get('section');
 
   return (
-    <li ref={drag.ref} style={drag.style} className={drag.isDragging ? 'dragging' : undefined}>
+    <li
+      ref={drag.ref}
+      style={{ ...drag.style, ['--c' as string]: space.color }}
+      className={drag.isDragging ? 'dragging' : undefined}
+    >
       <Link
         href={`/s/${space.id}`}
         className={`nav-item${active && !current ? ' active' : ''}`}
@@ -58,6 +63,19 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const data = useData();
   const ui = useUI();
   const pathname = usePathname();
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => setDark(document.documentElement.dataset.theme === 'dark'), []);
+
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    if (next) document.documentElement.dataset.theme = 'dark';
+    else delete document.documentElement.dataset.theme;
+    try {
+      localStorage.setItem('app-dashboard:theme', next ? 'dark' : 'light');
+    } catch {}
+  };
 
   return (
     <>
@@ -122,6 +140,15 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
             <span className="user-name">{user?.name}</span>
             <span className="user-mail">{user?.email}</span>
           </span>
+          <button
+            type="button"
+            className="icon-btn sm"
+            aria-label={dark ? 'Usar tema claro' : 'Usar tema oscuro'}
+            title={dark ? 'Tema claro' : 'Tema oscuro'}
+            onClick={toggleTheme}
+          >
+            {dark ? <Sun size={15} /> : <Moon size={15} />}
+          </button>
           {config && (
             <button type="button" className="icon-btn sm" aria-label="Cerrar sesión" onClick={signOut}>
               <LogOut size={15} />

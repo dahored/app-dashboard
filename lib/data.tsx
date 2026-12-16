@@ -206,7 +206,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             type: 'set',
             col: 'spaces',
             id: spaceId,
-            data: { name, color: SPACE_COLORS[(i + 1) % SPACE_COLORS.length], order: nextOrder(spaces) + i, createdAt: Date.now() },
+            data: { name, color: SPACE_COLORS[(i * 2) % SPACE_COLORS.length], order: nextOrder(spaces) + i, createdAt: Date.now() },
           });
           secs.forEach((s, order) =>
             ops.push({ type: 'set', col: 'sections', id: uid(), data: { spaceId, name: s, order } }),

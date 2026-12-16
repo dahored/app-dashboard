@@ -42,12 +42,12 @@ export type FirebaseConfig = {
 export type Col = 'spaces' | 'sections' | 'links';
 
 export const SPACE_COLORS = [
-  '#f5f5f5',
-  '#ff6b4a',
-  '#ffb020',
-  '#b6e34b',
-  '#3ddc97',
-  '#38bdf8',
-  '#8b8cf8',
-  '#f472b6',
+  '#f5437f',
+  '#f97316',
+  '#f59e0b',
+  '#22c55e',
+  '#14b8a6',
+  '#3b82f6',
+  '#7c5cf6',
+  '#d946ef',
 ];

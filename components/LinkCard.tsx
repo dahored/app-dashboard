@@ -13,6 +13,7 @@ import { useUI } from './ui';
 function CardBody({
   link,
   context,
+  color,
   expanded,
   onToggleChildren,
   drag,
@@ -20,6 +21,8 @@ function CardBody({
   link: LinkItem;
   /** Texto extra bajo el titulo (por ejemplo el espacio, en Inicio). */
   context?: string;
+  /** Color del espacio, cuando la tarjeta se muestra fuera de el. */
+  color?: string;
   expanded?: boolean;
   onToggleChildren?: () => void;
   drag?: ReturnType<typeof useSortableItem>;
@@ -55,7 +58,7 @@ function CardBody({
   return (
     <div
       ref={drag?.ref}
-      style={drag?.style}
+      style={{ ...drag?.style, ...(color ? { ['--c' as string]: color } : null) }}
       {...drag?.listeners}
       className={`card${drag?.isDragging ? ' dragging' : ''}${link.favorite ? ' is-fav' : ''}`}
     >

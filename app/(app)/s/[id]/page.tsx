@@ -147,7 +147,7 @@ export default function SpacePage() {
   const scope = filter ? links.filter((l) => l.sectionId === filter) : links;
 
   return (
-    <>
+    <div style={{ ['--c' as string]: space.color }}>
       <header className="page-head">
         <div className="page-title">
           <span className="dot lg" style={{ background: space.color }} />
@@ -200,6 +200,6 @@ export default function SpacePage() {
           <SectionBlock key={s.id} section={s} index={sections.indexOf(s)} total={sections.length} />
         ))
       )}
-    </>
+    </div>
   );
 }

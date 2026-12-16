@@ -11,7 +11,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: '#0a0a0a', colorScheme: 'dark' };
+export const viewport: Viewport = { colorScheme: 'light dark' };
+
+const themeScript = `try{var t=localStorage.getItem('app-dashboard:theme');if(t==='dark')document.documentElement.dataset.theme='dark'}catch(e){}`;
 
 // La configuracion se lee al arrancar el servidor (no al compilar),
 // asi basta con editar .env y reiniciar el contenedor.
@@ -34,8 +36,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
   return (
-    <html lang="es" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="es" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <AuthProvider config={readConfig()} allowedEmails={allowed}>
           {children}
         </AuthProvider>

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ExternalLink, Plus } from 'lucide-react';
+import { ExternalLink, Layers, Link2, Plus, Star, Zap } from 'lucide-react';
 import { useActions } from '@/components/actions';
 import { LinkCard } from '@/components/LinkCard';
 import { useUI } from '@/components/ui';
@@ -18,6 +18,20 @@ export default function HomePage() {
     .filter((l) => l.lastOpenedAt)
     .sort((a, b) => (b.lastOpenedAt ?? 0) - (a.lastOpenedAt ?? 0))
     .slice(0, 8);
+
+  const colorOf = (id: string) => data.spaces.find((s) => s.id === id)?.color;
+  const dayStart = new Date().setHours(0, 0, 0, 0);
+  const stats = [
+    { label: 'Espacios', value: data.spaces.length, icon: Layers, color: '#7c5cf6' },
+    { label: 'Accesos', value: data.links.length, icon: Link2, color: '#3b82f6' },
+    { label: 'Favoritos', value: favorites.length, icon: Star, color: '#f59e0b' },
+    {
+      label: 'Abiertos hoy',
+      value: data.links.filter((l) => (l.lastOpenedAt ?? 0) >= dayStart).length,
+      icon: Zap,
+      color: '#f5437f',
+    },
+  ];
 
   if (data.spaces.length === 0) {
     return (
@@ -45,9 +59,6 @@ export default function HomePage() {
       <header className="page-head">
         <div className="page-title">
           <h1>Inicio</h1>
-          <span className="meta">
-            {plural(data.spaces.length, 'espacio', 'espacios')} · {plural(data.links.length, 'acceso', 'accesos')}
-          </span>
         </div>
         <div className="row">
           <button type="button" className="btn primary" onClick={() => ui.openDialog({ type: 'space' })}>
@@ -56,6 +67,18 @@ export default function HomePage() {
           </button>
         </div>
       </header>
+
+      <div className="stats">
+        {stats.map((st) => (
+          <div className="stat" key={st.label} style={{ ['--c' as string]: st.color }}>
+            <span className="stat-text">
+              <span className="stat-label">{st.label}</span>
+              <span className="stat-value">{st.value}</span>
+            </span>
+            <st.icon size={22} />
+          </div>
+        ))}
+      </div>
 
       {favorites.length > 0 && (
         <section className="block">
@@ -70,7 +93,7 @@ export default function HomePage() {
           </div>
           <div className="grid">
             {favorites.map((l) => (
-              <LinkCard key={l.id} link={l} context={spaceName(l.spaceId)} />
+              <LinkCard key={l.id} link={l} context={spaceName(l.spaceId)} color={colorOf(l.spaceId)} />
             ))}
           </div>
         </section>
@@ -83,7 +106,7 @@ export default function HomePage() {
           </div>
           <div className="grid">
             {recent.map((l) => (
-              <LinkCard key={l.id} link={l} context={spaceName(l.spaceId)} />
+              <LinkCard key={l.id} link={l} context={spaceName(l.spaceId)} color={colorOf(l.spaceId)} />
             ))}
           </div>
         </section>
@@ -99,7 +122,7 @@ export default function HomePage() {
             const links = data.links.filter((l) => l.spaceId === s.id);
             const nSec = data.sections.filter((x) => x.spaceId === s.id).length;
             return (
-              <div className="card" key={s.id}>
+              <div className="card tint" key={s.id} style={{ ['--c' as string]: s.color }}>
                 <Link className="card-main" href={`/s/${s.id}`}>
                   <span className="dot lg" style={{ background: s.color }} />
                   <span className="card-text">

@@ -27,7 +27,7 @@ function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
   const data = useData();
   const router = useRouter();
   const [name, setName] = useState(d.space?.name ?? '');
-  const [color, setColor] = useState(d.space?.color ?? SPACE_COLORS[1]);
+  const [color, setColor] = useState(d.space?.color ?? SPACE_COLORS[6]);
   const ok = name.trim().length > 0;
   const submit = async () => {
     if (!ok) return;
