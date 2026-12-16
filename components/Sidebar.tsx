@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Home, LogOut, Moon, Plus, Search, Sun } from 'lucide-react';
+import { ChevronRight, Home, LogOut, Moon, Plus, Search, Sun } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useData } from '@/lib/data';
 import { sectionIcon, SpaceIcon } from '@/lib/icons';
@@ -39,6 +39,9 @@ function SpaceRow({ space, active, onNavigate }: { space: Space; active: boolean
         <SpaceIcon icon={space.icon} size={18} />
         <span className="nav-label">{space.name}</span>
         <span className="nav-count">{count}</span>
+        {sections.length > 0 && (
+          <ChevronRight size={15} className={`nav-chev${active ? ' open' : ''}`} aria-hidden />
+        )}
       </Link>
       {active && sections.length > 0 && (
         <ul className="nav-sub">
@@ -51,7 +54,7 @@ function SpaceRow({ space, active, onNavigate }: { space: Space; active: boolean
                 className={`nav-item sub${current === s.id ? ' active' : ''}`}
                 onClick={onNavigate}
               >
-                <Icon size={16} className="sp-icon" />
+                <Icon size={15} className="sp-icon" />
                 <span className="nav-label">{s.name}</span>
                 <span className="nav-count">{data.links.filter((l) => l.sectionId === s.id).length}</span>
               </Link>
