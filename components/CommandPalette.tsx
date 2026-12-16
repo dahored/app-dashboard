@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { useData } from '@/lib/data';
 import { SpaceIcon } from '@/lib/icons';
-import { hostOf, localityOf } from '@/lib/util';
+import { hostOf, placeOf, PLACE_LABEL } from '@/lib/util';
 import { Favicon } from './Favicon';
 import { useUI } from './ui';
 
@@ -33,7 +33,7 @@ export function CommandPalette() {
     const spaceName = (id: string) => data.spaces.find((s) => s.id === id)?.name ?? '';
     const sectionName = (id: string) => data.sections.find((s) => s.id === id)?.name ?? '';
     const links: Result[] = data.links
-      .filter((l) => !query || norm([l.title, l.url, l.account, l.tags.join(' '), l.note, l.signup?.id ?? '', localityOf(l.url) ? 'local red local' : ''].join(' ')).includes(query))
+      .filter((l) => !query || norm([l.title, l.url, ...(l.alts ?? []), l.account, l.tags.join(' '), l.note, l.signup?.id ?? '', [l.url, ...(l.alts ?? [])].map((u) => PLACE_LABEL[placeOf(u)]).join(' ')].join(' ')).includes(query))
       .sort((a, b) => (b.lastOpenedAt ?? 0) - (a.lastOpenedAt ?? 0))
       .slice(0, 30)
       .map((l) => ({

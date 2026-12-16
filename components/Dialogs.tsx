@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check, Download, FolderInput, Pencil, Plus, X, type LucideIcon } from 'lucide-react';
+import { Check, Circle, CircleDot, Download, FolderInput, Pencil, Plus, X, type LucideIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useData } from '@/lib/data';
 import { guessSectionIcon, guessSpaceIcon, sectionIcon, SPACE_ICONS, SpaceIcon } from '@/lib/icons';
@@ -11,7 +11,8 @@ import { Select, type SelectOption } from './Select';
 import { kindOf, relationLabel, relationsOf } from '@/lib/links';
 import type { Relation } from '@/lib/types';
 import { SPACE_COLORS } from '@/lib/types';
-import { hostOf, isValidUrl, normalizeUrl, titleFromUrl } from '@/lib/util';
+import { hostOf, isValidUrl, normalizeUrl, placeOf, titleFromUrl } from '@/lib/util';
+import { PlaceBadge } from './PlaceBadge';
 import { Modal } from './Modal';
 import { useUI, type Dialog } from './ui';
 import { SIGNUP_METHODS, SignupIcon, signupMethod, type SignupMethod } from '@/lib/signup';
@@ -172,6 +173,8 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
   const l = d.link;
   const [title, setTitle] = useState(l?.title ?? '');
   const [url, setUrl] = useState(l?.url ?? '');
+  // Otras direcciones de la misma app (local, red local, remota).
+  const [alts, setAlts] = useState<string[]>(l?.alts ?? []);
   const [account, setAccount] = useState(l?.account ?? '');
   const [signupBy, setSignupBy] = useState<string>(l?.signup?.method ?? '');
   const [signupId, setSignupId] = useState(l?.signup?.id ?? '');
@@ -231,7 +234,15 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
 
 
   const urlOk = isValidUrl(url);
-  const ok = urlOk && title.trim().length > 0;
+  const altsOk = alts.every((a) => !a.trim() || isValidUrl(a));
+  const ok = urlOk && altsOk && title.trim().length > 0;
+  const setAlt = (i: number, v: string) => setAlts((xs) => xs.map((x, j) => (j === i ? v : x)));
+  // La direccion elegida pasa a ser la principal y la principal queda como otra direccion.
+  const makePrimary = (i: number) => {
+    const next = alts[i];
+    setAlts((xs) => xs.map((x, j) => (j === i ? url : x)));
+    setUrl(next);
+  };
 
   const submit = async () => {
     setTouched(true);
@@ -244,6 +255,7 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
       parentId: parents.some((p) => p.id === parentId) ? parentId : null,
       title: title.trim(),
       url: normalizeUrl(url),
+      alts: [...new Set(alts.filter((a) => a.trim()).map(normalizeUrl))].filter((a) => a !== normalizeUrl(url)),
       account: account.trim(),
       signup: signupBy ? { method: signupBy as SignupMethod, id: signupId.trim() } : null,
       note: note.trim(),
@@ -268,21 +280,71 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
       footer={<Footer onClose={onClose} label={l ? 'Guardar' : 'Agregar'} icon={l ? Check : Plus} />}
     >
       <div className="form-grid">
-        <label className="field span-2">
-          <span>Enlace</span>
-          <input
-            className={`input${touched && !urlOk ? ' invalid' : ''}`}
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            onBlur={() => {
-              if (!title.trim() && isValidUrl(url)) setTitle(titleFromUrl(normalizeUrl(url)));
-            }}
-            placeholder="https://…"
-            inputMode="url"
-            autoFocus
-          />
-          {touched && !urlOk && <em>Escribe un enlace válido, por ejemplo whop.com o localhost:3000</em>}
-        </label>
+        <div className="field span-2">
+          <span>{alts.length ? 'Direcciones' : 'Enlace'}</span>
+          <div className="addr-row">
+            {alts.length > 0 && (
+              <span className="addr-radio on" title="Principal: la que abre la tarjeta">
+                <CircleDot size={18} />
+              </span>
+            )}
+            <span className="addr-input">
+              <input
+                className={`input${touched && !urlOk ? ' invalid' : ''}`}
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                onBlur={() => {
+                  if (!title.trim() && isValidUrl(url)) setTitle(titleFromUrl(normalizeUrl(url)));
+                }}
+                placeholder="https://…"
+                inputMode="url"
+                aria-label="Dirección principal"
+                autoFocus
+              />
+              {alts.length > 0 && isValidUrl(url) && <PlaceBadge place={placeOf(normalizeUrl(url))} />}
+            </span>
+            {alts.length > 0 && <span className="addr-slot" aria-hidden />}
+          </div>
+          {alts.map((a, i) => (
+            <div className="addr-row" key={i}>
+              <button
+                type="button"
+                className="addr-radio"
+                aria-label="Usar como principal"
+                title="Usar como principal"
+                disabled={!isValidUrl(a)}
+                onClick={() => makePrimary(i)}
+              >
+                <Circle size={18} />
+              </button>
+              <span className="addr-input">
+                <input
+                  className={`input${touched && a.trim() && !isValidUrl(a) ? ' invalid' : ''}`}
+                  value={a}
+                  onChange={(e) => setAlt(i, e.target.value)}
+                  placeholder="localhost:3000 o https://…"
+                  inputMode="url"
+                  aria-label={`Otra dirección ${i + 1}`}
+                  autoFocus={!a}
+                />
+                {isValidUrl(a) && <PlaceBadge place={placeOf(normalizeUrl(a))} />}
+              </span>
+              <button
+                type="button"
+                className="icon-btn sm addr-slot"
+                aria-label="Quitar dirección"
+                onClick={() => setAlts((xs) => xs.filter((_, j) => j !== i))}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+          {touched && (!urlOk || !altsOk) && <em>Escribe un enlace válido, por ejemplo whop.com o localhost:3000</em>}
+          <button type="button" className="btn sm add-addr" onClick={() => setAlts((xs) => [...xs, ''])}>
+            <Plus size={15} />
+            Agregar otra dirección
+          </button>
+        </div>
         <label className="field">
           <span>Nombre</span>
           <input

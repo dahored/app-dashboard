@@ -35,6 +35,25 @@ export function localityOf(url: string): Locality {
   }
 }
 
+/** Lugar de una direccion, para etiquetarla: este equipo, la red de la casa o internet. */
+export type Place = 'device' | 'lan' | 'remote';
+
+export function placeOf(url: string): Place {
+  return localityOf(url) ?? 'remote';
+}
+
+export const PLACE_LABEL: Record<Place, string> = { device: 'Local', lan: 'Red local', remote: 'Remoto' };
+export const PLACE_HINT: Record<Place, string> = {
+  device: 'Corre en este computador',
+  lan: 'Está en tu red local',
+  remote: 'Está en internet',
+};
+
+/** Texto corto de una direccion: en este equipo basta el puerto. */
+export function shortAddress(url: string): string {
+  return localityOf(url) === 'device' ? hostOf(url).replace(/^[^:]+/, '') || 'localhost' : hostOf(url);
+}
+
 /** Agrega el protocolo si falta: http:// para enlaces locales, https:// para el resto. */
 export function normalizeUrl(raw: string): string {
   const v = raw.trim();

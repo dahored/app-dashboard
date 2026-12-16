@@ -8,7 +8,7 @@ import { ownRelations } from './links';
 import { uid } from './util';
 
 export type LinkInput = Pick<LinkItem, 'spaceId' | 'sectionId' | 'parentId' | 'title' | 'url'> &
-  Partial<Pick<LinkItem, 'account' | 'note' | 'tags' | 'relations' | 'favorite' | 'signup'>>;
+  Partial<Pick<LinkItem, 'account' | 'note' | 'tags' | 'relations' | 'favorite' | 'signup' | 'alts'>>;
 
 type Data = {
   ready: boolean;
@@ -169,6 +169,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
               parentId: it.parentId,
               title: it.title,
               url: it.url,
+              alts: it.alts ?? [],
               account: it.account ?? '',
               note: it.note ?? '',
               tags: it.tags ?? [],

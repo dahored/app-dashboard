@@ -33,7 +33,10 @@ export type LinkItem = {
   /** Si tiene valor, este acceso es una subcuenta de otro acceso. */
   parentId: string | null;
   title: string;
+  /** Direccion principal: la que abre la tarjeta. */
   url: string;
+  /** Otras direcciones de la misma app (por ejemplo local y remota). */
+  alts?: string[];
   account: string;
   note: string;
   tags: string[];

@@ -5,8 +5,8 @@ import { kindOf, relationLabel, relationsOf } from '@/lib/links';
 import { SignupIcon, signupMethod, type SignupMethod } from '@/lib/signup';
 import { useData } from '@/lib/data';
 import type { LinkItem } from '@/lib/types';
-import { hostOf, localityOf } from '@/lib/util';
-import { House, Monitor } from 'lucide-react';
+import { placeOf, PLACE_LABEL, shortAddress } from '@/lib/util';
+import { PlaceBadge } from './PlaceBadge';
 import { useActions } from './actions';
 import { Favicon } from './Favicon';
 import { Menu, type MenuItem } from './Menu';
@@ -15,7 +15,7 @@ import { useUI } from './ui';
 
 /** Si la tarjeta tiene algo que mostrar debajo de la cabecera. */
 export function hasCardBody(link: LinkItem, links: LinkItem[]): boolean {
-  return !!(link.note || link.signup?.method || relationsOf(link.id, links).length);
+  return !!(link.alts?.length || link.note || link.signup?.method || relationsOf(link.id, links).length);
 }
 
 function CardBody({
@@ -46,6 +46,7 @@ function CardBody({
     ...r,
     item: data.links.find((l) => l.id === r.to)!,
   }));
+  const alts = link.alts ?? [];
   const secName = (sid: string) => data.sections.find((s) => s.id === sid)?.name ?? '';
   // "Cobras en Whop", "Pagos de Vyro"; los demas tipos: "Redes: TikTok".
   const linkText = (r: (typeof related)[number]) => {
@@ -99,20 +100,9 @@ function CardBody({
         <span className="card-text">
           <span className="card-title">{link.title}</span>
           <span className="card-sub">
-            {localityOf(link.url) && (
-              <span
-                className={`local-badge ${localityOf(link.url)}`}
-                title={localityOf(link.url) === 'device' ? 'Corre en este computador' : 'Está en tu red local'}
-              >
-                {localityOf(link.url) === 'device' ? <Monitor size={12} /> : <House size={12} />}
-                {localityOf(link.url) === 'device' ? 'Local' : 'Red local'}
-              </span>
-            )}
-            {/* En este computador basta el puerto: la etiqueta ya dice que es local. */}
-            <span className="trunc">
-              {link.account ||
-                (localityOf(link.url) === 'device' ? hostOf(link.url).replace(/^[^:]+/, '') || 'localhost' : hostOf(link.url))}
-            </span>
+            {/* Las de internet solo se etiquetan si la app tiene otras direcciones. */}
+            {(placeOf(link.url) !== 'remote' || alts.length > 0) && <PlaceBadge place={placeOf(link.url)} />}
+            <span className="trunc">{link.account || shortAddress(link.url)}</span>
             {context && (
               <span className="card-tag">
                 <span className="dot" style={{ background: 'var(--c)' }} />
@@ -147,7 +137,7 @@ function CardBody({
         <Menu items={items} label={`Opciones de ${link.title}`} small />
       </div>
       </div>
-      {(evenBody || link.note || link.signup?.method || related.length > 0) && (
+      {(evenBody || alts.length > 0 || link.note || link.signup?.method || related.length > 0) && (
       <div className="card-body">
       {link.note && <p className="card-note">{link.note}</p>}
       {link.signup?.method && (
@@ -156,8 +146,26 @@ function CardBody({
           <span className="trunc">{link.signup.id || signupMethod(link.signup.method).label}</span>
         </div>
       )}
-      {related.length > 0 && (
+      {(alts.length > 0 || related.length > 0) && (
         <div className="card-links">
+          {alts.map((u) => (
+            <a
+              key={u}
+              className={`addr-chip ${placeOf(u)}`}
+              href={u}
+              target="_blank"
+              rel="noopener noreferrer"
+              draggable={false}
+              title={`Abrir ${PLACE_LABEL[placeOf(u)].toLowerCase()}: ${u}`}
+              onClick={(e) => {
+                if (wasJustDragged()) e.preventDefault();
+                else data.touchLinks([link.id]);
+              }}
+            >
+              <PlaceBadge place={placeOf(u)} />
+              <span className="trunc">{shortAddress(u)}</span>
+            </a>
+          ))}
           {related.map((r) => {
             const K = kindOf(r.kind).icon;
             return (
