@@ -612,13 +612,14 @@ kbd {
   padding-bottom: 4px;
 }
 
-/* Las filas de espacio no llevan fondo fijo, solo un gris suave al pasar el cursor. */
-.nav-item.space-row.active {
-  background: transparent;
-}
-
+/* Solo el elemento activo lleva fondo, con el tinte de su espacio; el resto, gris al pasar el cursor. */
 .nav-item.space-row:hover {
   background: var(--surface-2);
+}
+
+.nav-item.space-row.active,
+.nav-item.space-row.active:hover {
+  background: color-mix(in srgb, var(--c, var(--accent)) 12%, transparent);
 }
 
 /* Fila de espacio: el icono (boton) abre las secciones y el nombre (enlace) navega.
@@ -721,15 +722,12 @@ kbd {
   background: var(--surface-2);
 }
 
-/* La seccion abierta se marca con texto fuerte y su tramo de la linea, sin fondo. */
-.nav-item.sub.active {
-  background: transparent;
+/* La seccion abierta lleva el tinte del espacio y su tramo de la linea en color. */
+.nav-item.sub.active,
+.nav-item.sub.active:hover {
+  background: color-mix(in srgb, var(--c, var(--accent)) 12%, transparent);
   color: var(--text);
   font-weight: 600;
-}
-
-.nav-item.sub.active:hover {
-  background: var(--surface-2);
 }
 
 .nav-label {
