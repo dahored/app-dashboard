@@ -19,6 +19,7 @@ import {
   Radio,
   Rocket,
   Scissors,
+  Share2,
   ShoppingBag,
   Star,
   Trophy,
@@ -94,7 +95,8 @@ export function guessSpaceIcon(name: string): string {
 export function sectionIcon(name: string): LucideIcon {
   const n = norm(name);
   if (/pago|cobro|banco|finan|dinero/.test(n)) return Wallet;
-  if (/cuenta|perfil|usuario|red/.test(n)) return Users;
+  if (/red|social/.test(n)) return Share2;
+  if (/cuenta|perfil|usuario/.test(n)) return Users;
   if (/herramienta|tool|util/.test(n)) return Wrench;
   if (/app|proyecto/.test(n)) return Rocket;
   if (/panel|dashboard|analit/.test(n)) return LayoutGrid;

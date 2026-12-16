@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Home, LogOut, Moon, Plus, Search, Sun } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useData } from '@/lib/data';
-import { SpaceIcon } from '@/lib/icons';
+import { sectionIcon, SpaceIcon } from '@/lib/icons';
 import type { Space } from '@/lib/types';
 import { Logo } from './Logo';
 import { SortableList, useSortableItem, wasJustDragged } from './Sortable';
@@ -42,18 +42,22 @@ function SpaceRow({ space, active, onNavigate }: { space: Space; active: boolean
       </Link>
       {active && sections.length > 0 && (
         <ul className="nav-sub">
-          {sections.map((s) => (
+          {sections.map((s) => {
+            const Icon = sectionIcon(s.name);
+            return (
             <li key={s.id}>
               <Link
                 href={`/s/${space.id}?section=${s.id}`}
                 className={`nav-item sub${current === s.id ? ' active' : ''}`}
                 onClick={onNavigate}
               >
+                <Icon size={16} className="sp-icon" />
                 <span className="nav-label">{s.name}</span>
                 <span className="nav-count">{data.links.filter((l) => l.sectionId === s.id).length}</span>
               </Link>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </li>

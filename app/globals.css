@@ -424,10 +424,16 @@ kbd {
   font-weight: 600;
 }
 
+/* Las secciones empiezan donde empieza el nombre del espacio (10 + 18 + 12 px). */
 .nav-item.sub {
   height: 36px;
+  gap: 10px;
   padding-left: 40px;
   font-size: 14.5px;
+}
+
+.nav-item.sub .sp-icon {
+  opacity: 0.85;
 }
 
 .nav-label {
