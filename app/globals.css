@@ -720,44 +720,40 @@ kbd {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 6px;
 }
 
-/* Apps enlazadas: solo el logo, agrupadas por tipo de enlace. */
-.link-group {
+/* Apps enlazadas: una ficha por app con el icono del tipo y el logo. */
+.link-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 30px;
+  gap: 6px;
+  height: 32px;
+  padding: 0 9px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    transform 0.12s var(--ease);
 }
 
-.link-group + .link-group {
-  padding-left: 12px;
-  border-left: 1px solid var(--border);
+.link-chip:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-3);
 }
 
-.link-group-kind {
+.link-chip:active {
+  transform: scale(0.95);
+}
+
+.link-chip .favicon {
+  border-radius: 5px;
+}
+
+.link-chip-kind {
   color: var(--faint);
-  margin-right: 2px;
-}
-
-.link-logo {
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  transition: transform 0.15s var(--ease);
-}
-
-.link-logo:hover {
-  transform: translateY(-2px);
-}
-
-.link-logo:active {
-  transform: scale(0.94);
-}
-
-.link-logo .favicon {
-  border-radius: 6px;
 }
 
 .card.tint {

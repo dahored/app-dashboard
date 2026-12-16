@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown, CornerDownRight, Pencil, Star, Trash2 } from 'lucide-react';
-import { REL_KINDS, relationLabel, relationsOf } from '@/lib/links';
+import { kindOf, relationLabel, relationsOf } from '@/lib/links';
 import { SignupIcon, signupMethod, type SignupMethod } from '@/lib/signup';
 import { useData } from '@/lib/data';
 import type { LinkItem } from '@/lib/types';
@@ -144,31 +144,28 @@ function CardBody({
       )}
       {related.length > 0 && (
         <div className="card-links">
-          {REL_KINDS.filter((k) => related.some((r) => r.kind === k.id)).map((k) => (
-            <span key={k.id} className="link-group" title={k.label}>
-              <k.icon size={14} className="link-group-kind" aria-label={k.label} />
-              {related
-                .filter((r) => r.kind === k.id)
-                .map((r) => (
-                  <a
-                    key={r.to}
-                    className="link-logo"
-                    href={r.item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    draggable={false}
-                    title={linkText(r)}
-                    aria-label={linkText(r)}
-                    onClick={(e) => {
-                      if (wasJustDragged()) e.preventDefault();
-                      else data.touchLinks([r.item.id]);
-                    }}
-                  >
-                    <Favicon url={r.item.url} title={r.item.title} size={22} />
-                  </a>
-                ))}
-            </span>
-          ))}
+          {related.map((r) => {
+            const K = kindOf(r.kind).icon;
+            return (
+              <a
+                key={r.to}
+                className="link-chip"
+                href={r.item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                draggable={false}
+                title={linkText(r)}
+                aria-label={linkText(r)}
+                onClick={(e) => {
+                  if (wasJustDragged()) e.preventDefault();
+                  else data.touchLinks([r.item.id]);
+                }}
+              >
+                <K size={13} className="link-chip-kind" />
+                <Favicon url={r.item.url} title={r.item.title} size={18} />
+              </a>
+            );
+          })}
         </div>
       )}
       </div>
