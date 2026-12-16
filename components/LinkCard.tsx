@@ -5,7 +5,8 @@ import { kindOf, relationLabel, relationsOf } from '@/lib/links';
 import { SignupIcon, signupMethod, type SignupMethod } from '@/lib/signup';
 import { useData } from '@/lib/data';
 import type { LinkItem } from '@/lib/types';
-import { hostOf } from '@/lib/util';
+import { hostOf, localityOf } from '@/lib/util';
+import { House, Monitor } from 'lucide-react';
 import { useActions } from './actions';
 import { Favicon } from './Favicon';
 import { Menu, type MenuItem } from './Menu';
@@ -98,7 +99,20 @@ function CardBody({
         <span className="card-text">
           <span className="card-title">{link.title}</span>
           <span className="card-sub">
-            <span className="trunc">{link.account || hostOf(link.url)}</span>
+            {localityOf(link.url) && (
+              <span
+                className={`local-badge ${localityOf(link.url)}`}
+                title={localityOf(link.url) === 'device' ? 'Corre en este computador' : 'Está en tu red local'}
+              >
+                {localityOf(link.url) === 'device' ? <Monitor size={12} /> : <House size={12} />}
+                {localityOf(link.url) === 'device' ? 'Local' : 'Red local'}
+              </span>
+            )}
+            {/* En este computador basta el puerto: la etiqueta ya dice que es local. */}
+            <span className="trunc">
+              {link.account ||
+                (localityOf(link.url) === 'device' ? hostOf(link.url).replace(/^[^:]+/, '') || 'localhost' : hostOf(link.url))}
+            </span>
             {context && (
               <span className="card-tag">
                 <span className="dot" style={{ background: 'var(--c)' }} />

@@ -262,7 +262,7 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
             inputMode="url"
             autoFocus
           />
-          {touched && !urlOk && <em>Escribe un enlace válido, por ejemplo whop.com</em>}
+          {touched && !urlOk && <em>Escribe un enlace válido, por ejemplo whop.com o localhost:3000</em>}
         </label>
         <label className="field">
           <span>Nombre</span>

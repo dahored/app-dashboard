@@ -1005,6 +1005,29 @@ kbd {
   overflow: hidden;
 }
 
+/* Etiqueta de enlaces que no estan en internet. */
+.local-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.local-badge.device {
+  background: color-mix(in srgb, #14b8a6 14%, var(--surface));
+  color: color-mix(in srgb, #0d9488 85%, var(--text));
+}
+
+.local-badge.lan {
+  background: color-mix(in srgb, #3b82f6 14%, var(--surface));
+  color: color-mix(in srgb, #2563eb 85%, var(--text));
+}
+
 .card-actions {
   display: flex;
   align-items: center;

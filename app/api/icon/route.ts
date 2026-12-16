@@ -135,6 +135,11 @@ export async function GET(req: NextRequest) {
     return new Response('URL no valida', { status: 400 });
   }
 
+  // Dentro de Docker, "localhost" es el contenedor; los servicios del computador estan en host.docker.internal.
+  if (process.env.IN_DOCKER && /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(target.hostname)) {
+    target.hostname = 'host.docker.internal';
+  }
+
   const key = target.origin;
   const hit = cache.get(key);
   const fresh = hit && Date.now() - hit.at < (hit.icon ? 7 * DAY : DAY / 24);
