@@ -127,11 +127,14 @@ export function Select({
         ref={refs.setReference}
         className={`input select-trigger${open ? ' open' : ''}`}
         disabled={disabled}
-        aria-label={`${label}: ${current?.label ?? placeholder}`}
+        aria-label={`${label}: ${current ? (current.group ? `${current.group} / ${current.label}` : current.label) : placeholder}`}
         {...getReferenceProps()}
       >
         {current?.icon}
-        <span className={`select-value${current ? '' : ' empty'}`}>{current?.label ?? placeholder}</span>
+        <span className={`select-value${current ? '' : ' empty'}`}>
+          {/* Con grupos (espacios), se muestra de donde es: "Clipping / Pagos". */}
+          {current ? (current.group ? `${current.group} / ${current.label}` : current.label) : placeholder}
+        </span>
         <ChevronDown size={16} className="select-chevron" />
       </button>
 
