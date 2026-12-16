@@ -36,7 +36,8 @@ export function titleFromUrl(url: string): string {
 }
 
 export function faviconOf(url: string): string {
-  return `https://www.google.com/s2/favicons?sz=128&domain=${encodeURIComponent(hostOf(url))}`;
+  // Lo resuelve el servidor del dashboard leyendo el propio sitio (app/api/icon).
+  return `/api/icon?u=${encodeURIComponent(url)}`;
 }
 
 export function plural(n: number, one: string, many: string): string {

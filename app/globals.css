@@ -615,7 +615,7 @@ kbd {
 }
 
 .card:hover,
-.card:focus-within {
+.card:has(:focus-visible) {
   border-color: color-mix(in srgb, var(--c, var(--accent)) 55%, var(--border));
 }
 
@@ -644,6 +644,7 @@ kbd {
 .favicon {
   flex: none;
   border-radius: 7px;
+  object-fit: contain;
 }
 
 .favicon.letter {
@@ -696,23 +697,24 @@ kbd {
   flex: none;
 }
 
-/* La estrella y el menu aparecen al pasar el cursor; en pantallas tactiles siempre. */
+/* La estrella y el menu aparecen al pasar el cursor; en pantallas tactiles siempre.
+   Siempre ocupan su espacio: solo cambia la opacidad, asi nada se mueve ni salta. */
 @media (hover: hover) {
   .card .star,
   .card .menu > .icon-btn {
     opacity: 0;
-    width: 0;
+    pointer-events: none;
     transition: opacity 0.12s;
   }
 
   .card:hover .star,
-  .card:focus-within .star,
+  .card:has(:focus-visible) .star,
   .card.is-fav .star,
   .card:hover .menu > .icon-btn,
-  .card:focus-within .menu > .icon-btn,
+  .card:has(:focus-visible) .menu > .icon-btn,
   .card .menu.is-open > .icon-btn {
     opacity: 1;
-    width: var(--h-sm);
+    pointer-events: auto;
   }
 }
 
