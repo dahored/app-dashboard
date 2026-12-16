@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown, CornerDownRight, Pencil, Star, Trash2 } from 'lucide-react';
-import { kindOf, relationLabel, relationsOf } from '@/lib/links';
+import { REL_KINDS, relationLabel, relationsOf } from '@/lib/links';
 import { SignupIcon, signupMethod, type SignupMethod } from '@/lib/signup';
 import { useData } from '@/lib/data';
 import type { LinkItem } from '@/lib/types';
@@ -46,7 +46,11 @@ function CardBody({
     item: data.links.find((l) => l.id === r.to)!,
   }));
   const secName = (sid: string) => data.sections.find((s) => s.id === sid)?.name ?? '';
-  const MAX_CHIPS = 6;
+  // "Cobras en Whop", "Pagos de Vyro"; los demas tipos: "Redes: TikTok".
+  const linkText = (r: (typeof related)[number]) => {
+    const label = relationLabel(r, secName(link.sectionId), secName(r.item.sectionId));
+    return r.kind === 'pagos' ? `${label} ${r.item.title}` : `${label}: ${r.item.title}`;
+  };
 
   const items: MenuItem[] = [
     {
@@ -140,39 +144,31 @@ function CardBody({
       )}
       {related.length > 0 && (
         <div className="card-links">
-          {related.slice(0, MAX_CHIPS).map((r) => {
-            const K = kindOf(r.kind).icon;
-            return (
-              <a
-                key={r.to}
-                className="link-chip"
-                href={r.item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                draggable={false}
-                title={`${relationLabel(r, secName(link.sectionId), secName(r.item.sectionId))} ${r.item.title}`}
-                onClick={(e) => {
-                  if (wasJustDragged()) e.preventDefault();
-                  else data.touchLinks([r.item.id]);
-                }}
-              >
-                <K size={13} className="link-chip-kind" />
-                <Favicon url={r.item.url} title={r.item.title} size={16} />
-                <span className="trunc">{r.item.title}</span>
-              </a>
-            );
-          })}
-          {related.length > MAX_CHIPS && (
-            <span
-              className="link-chip more"
-              title={related
-                .slice(MAX_CHIPS)
-                .map((r) => r.item.title)
-                .join(', ')}
-            >
-              +{related.length - MAX_CHIPS}
+          {REL_KINDS.filter((k) => related.some((r) => r.kind === k.id)).map((k) => (
+            <span key={k.id} className="link-group" title={k.label}>
+              <k.icon size={14} className="link-group-kind" aria-label={k.label} />
+              {related
+                .filter((r) => r.kind === k.id)
+                .map((r) => (
+                  <a
+                    key={r.to}
+                    className="link-logo"
+                    href={r.item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    draggable={false}
+                    title={linkText(r)}
+                    aria-label={linkText(r)}
+                    onClick={(e) => {
+                      if (wasJustDragged()) e.preventDefault();
+                      else data.touchLinks([r.item.id]);
+                    }}
+                  >
+                    <Favicon url={r.item.url} title={r.item.title} size={22} />
+                  </a>
+                ))}
             </span>
-          )}
+          ))}
         </div>
       )}
       </div>
