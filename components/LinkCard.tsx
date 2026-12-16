@@ -2,6 +2,7 @@
 
 import { ChevronDown, CornerDownRight, Pencil, Star, Trash2 } from 'lucide-react';
 import { kindOf, relationLabel, relationsOf } from '@/lib/links';
+import { SignupIcon, signupMethod, type SignupMethod } from '@/lib/signup';
 import { useData } from '@/lib/data';
 import type { LinkItem } from '@/lib/types';
 import { hostOf } from '@/lib/util';
@@ -121,6 +122,12 @@ function CardBody({
       </div>
       </div>
       {link.note && <p className="card-note">{link.note}</p>}
+      {link.signup?.method && (
+        <div className="card-signup" title={`Cuenta creada con ${signupMethod(link.signup.method).label}`}>
+          <SignupIcon method={link.signup.method as SignupMethod} size={16} />
+          <span className="trunc">{link.signup.id || signupMethod(link.signup.method).label}</span>
+        </div>
+      )}
       {related.length > 0 && (
         <div className="card-links">
           {related.slice(0, MAX_CHIPS).map((r) => {

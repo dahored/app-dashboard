@@ -42,6 +42,8 @@ export type LinkItem = {
   linkedIds?: string[];
   /** Enlaces con otras apps y su tipo. Se muestran en ambos lados. */
   relations?: Relation[];
+  /** Con que se creo la cuenta (Google + correo, telefono...). Nunca contrasenas. */
+  signup?: { method: string; id: string } | null;
   favorite: boolean;
   order: number;
   lastOpenedAt: number | null;

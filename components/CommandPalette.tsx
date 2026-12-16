@@ -33,7 +33,7 @@ export function CommandPalette() {
     const spaceName = (id: string) => data.spaces.find((s) => s.id === id)?.name ?? '';
     const sectionName = (id: string) => data.sections.find((s) => s.id === id)?.name ?? '';
     const links: Result[] = data.links
-      .filter((l) => !query || norm([l.title, l.url, l.account, l.tags.join(' '), l.note].join(' ')).includes(query))
+      .filter((l) => !query || norm([l.title, l.url, l.account, l.tags.join(' '), l.note, l.signup?.id ?? ''].join(' ')).includes(query))
       .sort((a, b) => (b.lastOpenedAt ?? 0) - (a.lastOpenedAt ?? 0))
       .slice(0, 30)
       .map((l) => ({

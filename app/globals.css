@@ -652,6 +652,27 @@ kbd {
   overflow: hidden;
 }
 
+/* Con que se creo la cuenta: una linea discreta bajo el nombre. */
+.card-signup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 16px 12px 58px;
+  margin-top: -4px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.card-signup .favicon {
+  border-radius: 4px;
+}
+
+.signup-icon {
+  color: var(--muted);
+}
+
 .card-links {
   display: flex;
   flex-wrap: wrap;
@@ -1985,6 +2006,7 @@ select.input {
 
 @media (max-width: 560px) {
   .card-note,
+  .card-signup,
   .card-links {
     padding-left: 16px;
   }

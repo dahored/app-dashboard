@@ -14,6 +14,7 @@ import { SPACE_COLORS } from '@/lib/types';
 import { hostOf, isValidUrl, normalizeUrl, titleFromUrl } from '@/lib/util';
 import { Modal } from './Modal';
 import { useUI, type Dialog } from './ui';
+import { SIGNUP_METHODS, SignupIcon, signupMethod, type SignupMethod } from '@/lib/signup';
 
 type Of<T extends Dialog['type']> = Extract<Dialog, { type: T }>;
 
@@ -153,6 +154,17 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
   const [title, setTitle] = useState(l?.title ?? '');
   const [url, setUrl] = useState(l?.url ?? '');
   const [account, setAccount] = useState(l?.account ?? '');
+  const [signupBy, setSignupBy] = useState<string>(l?.signup?.method ?? '');
+  const [signupId, setSignupId] = useState(l?.signup?.id ?? '');
+  // Correos y usuarios ya usados en otras cuentas, para autocompletar.
+  const knownIds = useMemo(
+    () => [...new Set(data.links.map((x) => x.signup?.id).filter((v): v is string => !!v))].sort(),
+    [data.links],
+  );
+  const signupOptions: SelectOption[] = [
+    { value: '', label: 'Sin definir' },
+    ...SIGNUP_METHODS.map((m) => ({ value: m.id, label: m.label, icon: <SignupIcon method={m.id} size={20} /> })),
+  ];
   const [note, setNote] = useState(l?.note ?? '');
   const [tags, setTags] = useState((l?.tags ?? []).join(', '));
   const [sectionId, setSectionId] = useState(l?.sectionId ?? d.sectionId);
@@ -214,6 +226,7 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
       title: title.trim(),
       url: normalizeUrl(url),
       account: account.trim(),
+      signup: signupBy ? { method: signupBy as SignupMethod, id: signupId.trim() } : null,
       note: note.trim(),
       tags: tags
         .split(',')
@@ -269,6 +282,28 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
             placeholder="@usuario (opcional)"
             maxLength={60}
           />
+        </label>
+        <div className="field">
+          <span>Cuenta creada con</span>
+          <Select label="Cuenta creada con" value={signupBy} onChange={setSignupBy} options={signupOptions} />
+        </div>
+        <label className="field">
+          <span>{signupBy === 'phone' ? 'Teléfono' : 'Correo o usuario de registro'}</span>
+          <input
+            className="input"
+            value={signupId}
+            onChange={(e) => setSignupId(e.target.value)}
+            placeholder={signupBy ? signupMethod(signupBy).placeholder : 'Elige primero con qué se creó'}
+            disabled={!signupBy}
+            list="signup-ids"
+            maxLength={120}
+            autoComplete="off"
+          />
+          <datalist id="signup-ids">
+            {knownIds.map((v) => (
+              <option key={v} value={v} />
+            ))}
+          </datalist>
         </label>
         <div className="field">
           <span>Sección</span>
