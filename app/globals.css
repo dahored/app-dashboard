@@ -667,16 +667,52 @@ kbd {
 }
 
 .nav-sub {
-  padding: 0 6px;
+  position: relative;
+  padding: 0 6px 0 28px;
 }
 
-/* Las secciones empiezan donde empieza el nombre del espacio (6 + 34 = 40 px). */
+/* Guia del submenu: linea vertical bajo el icono del espacio (centro a 19 px). */
+.nav-sub::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 4px;
+  left: 18px;
+  width: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c, var(--accent)) 32%, transparent);
+}
+
+/* Las secciones empiezan donde empieza el nombre del espacio (28 + 12 = 40 px). */
 .nav-item.sub {
+  position: relative;
   height: 34px;
   gap: 10px;
-  padding: 0 10px 0 34px;
+  padding: 0 10px 0 12px;
   font-size: 14px;
   font-weight: 500;
+}
+
+/* La seccion abierta marca su tramo de la linea con el color del espacio. */
+.nav-item.sub::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: -10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--c, var(--accent));
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.nav-item.sub:hover::before {
+  opacity: 0.45;
+}
+
+.nav-item.sub.active::before {
+  opacity: 1;
 }
 
 .nav-item.sub:hover {
