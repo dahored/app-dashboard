@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { faviconOf } from '@/lib/util';
 
-export function Favicon({ url, title, size = 24 }: { url: string; title: string; size?: number }) {
+export function Favicon({ url, title, size = 28 }: { url: string; title: string; size?: number }) {
   const [broken, setBroken] = useState(false);
   if (broken) {
     return (
-      <span className="favicon letter" style={{ width: size, height: size, fontSize: size * 0.5 }} aria-hidden>
+      <span className="favicon letter" style={{ width: size, height: size, fontSize: size * 0.46 }} aria-hidden>
         {title.trim().charAt(0).toUpperCase() || '?'}
       </span>
     );

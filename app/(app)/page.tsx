@@ -1,17 +1,23 @@
 'use client';
 
 import Link from 'next/link';
-import { ExternalLink, Layers, Link2, Plus, Star, Zap } from 'lucide-react';
+import { ExternalLink, Layers, LayoutTemplate, Link2, Plus, Star, Zap } from 'lucide-react';
 import { useActions } from '@/components/actions';
 import { LinkCard } from '@/components/LinkCard';
 import { useUI } from '@/components/ui';
+import { Logo } from '@/components/Logo';
+import { useAuth } from '@/lib/auth';
 import { useData } from '@/lib/data';
+import { SpaceIcon } from '@/lib/icons';
 import { plural } from '@/lib/util';
 
 export default function HomePage() {
   const data = useData();
   const ui = useUI();
+  const { user, config } = useAuth();
   const { openAll } = useActions();
+  const firstName = config ? user?.name.split(' ')[0] : null;
+  const today = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   const spaceName = (id: string) => data.spaces.find((s) => s.id === id)?.name ?? '';
   const favorites = data.links.filter((l) => l.favorite);
   const recent = data.links
@@ -37,7 +43,7 @@ export default function HomePage() {
     return (
       <div className="empty-page">
         <div className="empty-card">
-          <span className="brand-mark lg" aria-hidden />
+          <Logo size={36} />
           <h1>Empieza por crear un espacio</h1>
           <p>Organiza tus pestañas en tres niveles. Todo lo creas, renombras y ordenas tú.</p>
           <div className="empty-steps">
@@ -56,10 +62,11 @@ export default function HomePage() {
           </div>
           <div className="row">
             <button type="button" className="btn primary" onClick={() => ui.openDialog({ type: 'space' })}>
-              <Plus size={15} />
+              <Plus size={16} />
               Nuevo espacio
             </button>
             <button type="button" className="btn" onClick={() => data.seedTemplate()}>
+              <LayoutTemplate size={16} />
               Usar estructura sugerida
             </button>
           </div>
@@ -72,11 +79,14 @@ export default function HomePage() {
     <>
       <header className="page-head">
         <div className="page-title">
-          <h1>Inicio</h1>
+          <div className="hello">
+            <h1>{firstName ? `Hola, ${firstName}` : 'Inicio'}</h1>
+            <span className="meta">{today.charAt(0).toUpperCase() + today.slice(1)}</span>
+          </div>
         </div>
         <div className="row">
           <button type="button" className="btn primary" onClick={() => ui.openDialog({ type: 'space' })}>
-            <Plus size={15} />
+            <Plus size={16} />
             Nuevo espacio
           </button>
         </div>
@@ -89,7 +99,7 @@ export default function HomePage() {
               <span className="stat-label">{st.label}</span>
               <span className="stat-value">{st.value}</span>
             </span>
-            <st.icon size={22} />
+            <st.icon size={26} />
           </div>
         ))}
       </div>
@@ -97,11 +107,14 @@ export default function HomePage() {
       {favorites.length > 0 && (
         <section className="block">
           <div className="block-head">
-            <h2>Favoritos</h2>
+            <h2>
+              <Star size={18} />
+              Favoritos
+            </h2>
             <span className="meta">{favorites.length}</span>
             <span className="grow" />
             <button type="button" className="btn sm" onClick={() => openAll(favorites)}>
-              <ExternalLink size={14} />
+              <ExternalLink size={15} />
               Abrir todo
             </button>
           </div>
@@ -116,7 +129,10 @@ export default function HomePage() {
       {recent.length > 0 && (
         <section className="block">
           <div className="block-head">
-            <h2>Recientes</h2>
+            <h2>
+              <Zap size={18} />
+              Recientes
+            </h2>
           </div>
           <div className="grid">
             {recent.map((l) => (
@@ -128,7 +144,10 @@ export default function HomePage() {
 
       <section className="block">
         <div className="block-head">
-          <h2>Espacios</h2>
+          <h2>
+            <Layers size={18} />
+            Espacios
+          </h2>
           <span className="meta">{data.spaces.length}</span>
         </div>
         <div className="grid">
@@ -138,11 +157,13 @@ export default function HomePage() {
             return (
               <div className="card tint" key={s.id} style={{ ['--c' as string]: s.color }}>
                 <Link className="card-main" href={`/s/${s.id}`}>
-                  <span className="dot lg" style={{ background: s.color }} />
+                  <SpaceIcon icon={s.icon} size={24} />
                   <span className="card-text">
                     <span className="card-title">{s.name}</span>
                     <span className="card-sub">
-                      {plural(nSec, 'sección', 'secciones')} · {plural(links.length, 'acceso', 'accesos')}
+                      <span className="trunc">
+                        {plural(nSec, 'sección', 'secciones')}, {plural(links.length, 'acceso', 'accesos')}
+                      </span>
                     </span>
                   </span>
                 </Link>
@@ -155,7 +176,7 @@ export default function HomePage() {
                     disabled={!links.length}
                     onClick={() => openAll(links)}
                   >
-                    <ExternalLink size={15} />
+                    <ExternalLink size={17} />
                   </button>
                 </div>
               </div>

@@ -2,6 +2,8 @@ export type Space = {
   id: string;
   name: string;
   color: string;
+  /** Clave de SPACE_ICONS. Los espacios antiguos no la tienen. */
+  icon?: string;
   order: number;
   createdAt: number;
 };

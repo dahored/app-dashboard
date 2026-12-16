@@ -43,7 +43,7 @@ export function Menu({ items, label, small }: { items: MenuItem[]; label: string
           setOpen((o) => !o);
         }}
       >
-        <MoreHorizontal size={16} />
+        <MoreHorizontal size={18} />
       </button>
       {open && (
         <div className="menu-pop" role="menu">
@@ -61,7 +61,7 @@ export function Menu({ items, label, small }: { items: MenuItem[]; label: string
                 it.onSelect();
               }}
             >
-              <it.icon size={15} />
+              <it.icon size={16} />
               {it.label}
             </button>
           ))}

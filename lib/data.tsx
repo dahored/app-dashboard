@@ -15,8 +15,8 @@ type Data = {
   spaces: Space[];
   sections: Section[];
   links: LinkItem[];
-  createSpace(name: string, color: string): Promise<string>;
-  updateSpace(id: string, patch: Partial<Pick<Space, 'name' | 'color'>>): Promise<void>;
+  createSpace(name: string, color: string, icon: string): Promise<string>;
+  updateSpace(id: string, patch: Partial<Pick<Space, 'name' | 'color' | 'icon'>>): Promise<void>;
   deleteSpace(id: string): Promise<void>;
   reorderSpaces(ids: string[]): Promise<void>;
   createSection(spaceId: string, name: string): Promise<string>;
@@ -95,10 +95,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       spaces,
       sections,
       links,
-      async createSpace(name, color) {
+      async createSpace(name, color, icon) {
         const id = uid();
         await write([
-          { type: 'set', col: 'spaces', id, data: { name, color, order: nextOrder(spaces), createdAt: Date.now() } },
+          { type: 'set', col: 'spaces', id, data: { name, color, icon, order: nextOrder(spaces), createdAt: Date.now() } },
         ]);
         return id;
       },
@@ -193,20 +193,20 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       touchLinks: (ids) =>
         write(ids.map((id) => ({ type: 'update', col: 'links', id, data: { lastOpenedAt: Date.now() } }))),
       async seedTemplate() {
-        const template: [string, string[]][] = [
-          ['Clipping', ['Plataformas', 'Pagos', 'Cuentas']],
-          ['Streaming', ['Plataformas', 'Herramientas']],
-          ['Mis proyectos', ['Apps', 'Paneles']],
-          ['Finanzas', ['Bancos', 'Pagos']],
+        const template: [string, string, string[]][] = [
+          ['Clipping', 'scissors', ['Plataformas', 'Pagos', 'Cuentas']],
+          ['Streaming', 'radio', ['Plataformas', 'Herramientas']],
+          ['Mis proyectos', 'rocket', ['Apps', 'Paneles']],
+          ['Finanzas', 'wallet', ['Bancos', 'Pagos']],
         ];
         const ops: Op[] = [];
-        template.forEach(([name, secs], i) => {
+        template.forEach(([name, icon, secs], i) => {
           const spaceId = uid();
           ops.push({
             type: 'set',
             col: 'spaces',
             id: spaceId,
-            data: { name, color: SPACE_COLORS[(i * 2) % SPACE_COLORS.length], order: nextOrder(spaces) + i, createdAt: Date.now() },
+            data: { name, icon, color: SPACE_COLORS[(i * 2) % SPACE_COLORS.length], order: nextOrder(spaces) + i, createdAt: Date.now() },
           });
           secs.forEach((s, order) =>
             ops.push({ type: 'set', col: 'sections', id: uid(), data: { spaceId, name: s, order } }),

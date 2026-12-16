@@ -6,7 +6,9 @@ import { useEffect, useState } from 'react';
 import { Home, LogOut, Moon, Plus, Search, Sun } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useData } from '@/lib/data';
+import { SpaceIcon } from '@/lib/icons';
 import type { Space } from '@/lib/types';
+import { Logo } from './Logo';
 import { SortableList, useSortableItem, wasJustDragged } from './Sortable';
 import { useUI } from './ui';
 
@@ -34,7 +36,7 @@ function SpaceRow({ space, active, onNavigate }: { space: Space; active: boolean
           else onNavigate();
         }}
       >
-        <span className="dot" style={{ background: space.color }} />
+        <SpaceIcon icon={space.icon} size={18} />
         <span className="nav-label">{space.name}</span>
         <span className="nav-count">{count}</span>
       </Link>
@@ -83,11 +85,11 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
       <aside className={`sidebar${open ? ' open' : ''}`}>
         <div className="side-top">
           <Link href="/" className="brand" onClick={onClose}>
-            <span className="brand-mark" aria-hidden />
-            Dashboard
+            <Logo />
+            DAHO Hub
           </Link>
           <button type="button" className="search-btn" onClick={() => ui.setPaletteOpen(true)}>
-            <Search size={15} />
+            <Search size={17} />
             <span>Buscar</span>
             <kbd>Ctrl K</kbd>
           </button>
@@ -95,7 +97,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
 
         <nav className="side-nav" aria-label="Principal">
           <Link href="/" className={`nav-item${pathname === '/' ? ' active' : ''}`} onClick={onClose}>
-            <Home size={15} />
+            <Home size={18} />
             <span className="nav-label">Inicio</span>
           </Link>
 
@@ -107,7 +109,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
               aria-label="Nuevo espacio"
               onClick={() => ui.openDialog({ type: 'space' })}
             >
-              <Plus size={15} />
+              <Plus size={17} />
             </button>
           </div>
 
@@ -147,11 +149,11 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
             title={dark ? 'Tema claro' : 'Tema oscuro'}
             onClick={toggleTheme}
           >
-            {dark ? <Sun size={15} /> : <Moon size={15} />}
+            {dark ? <Sun size={17} /> : <Moon size={17} />}
           </button>
           {config && (
             <button type="button" className="icon-btn sm" aria-label="Cerrar sesión" onClick={signOut}>
-              <LogOut size={15} />
+              <LogOut size={17} />
             </button>
           )}
         </div>

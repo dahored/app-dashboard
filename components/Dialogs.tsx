@@ -1,8 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Check, Download, Plus, X, type LucideIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useData } from '@/lib/data';
+import { guessSpaceIcon, SPACE_ICONS } from '@/lib/icons';
 import { SPACE_COLORS } from '@/lib/types';
 import { isValidUrl, normalizeUrl, titleFromUrl } from '@/lib/util';
 import { Modal } from './Modal';
@@ -10,13 +12,25 @@ import { useUI, type Dialog } from './ui';
 
 type Of<T extends Dialog['type']> = Extract<Dialog, { type: T }>;
 
-function Footer({ onClose, label, disabled }: { onClose: () => void; label: string; disabled?: boolean }) {
+function Footer({
+  onClose,
+  label,
+  disabled,
+  icon: Icon = Check,
+}: {
+  onClose: () => void;
+  label: string;
+  disabled?: boolean;
+  icon?: LucideIcon;
+}) {
   return (
     <>
       <button type="button" className="btn" onClick={onClose}>
+        <X size={16} />
         Cancelar
       </button>
       <button type="submit" className="btn primary" disabled={disabled}>
+        <Icon size={16} />
         {label}
       </button>
     </>
@@ -28,19 +42,23 @@ function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
   const router = useRouter();
   const [name, setName] = useState(d.space?.name ?? '');
   const [color, setColor] = useState(d.space?.color ?? SPACE_COLORS[6]);
+  // Mientras no elijas un icono, se sugiere uno segun el nombre.
+  const [picked, setPicked] = useState<string | null>(d.space?.icon ?? null);
+  const icon = picked ?? guessSpaceIcon(name);
   const ok = name.trim().length > 0;
   const submit = async () => {
     if (!ok) return;
     onClose();
-    if (d.space) await data.updateSpace(d.space.id, { name: name.trim(), color });
-    else router.push(`/s/${await data.createSpace(name.trim(), color)}`);
+    if (d.space) await data.updateSpace(d.space.id, { name: name.trim(), color, icon });
+    else router.push(`/s/${await data.createSpace(name.trim(), color, icon)}`);
   };
   return (
     <Modal
       title={d.space ? 'Editar espacio' : 'Nuevo espacio'}
+      width={500}
       onClose={onClose}
       onSubmit={submit}
-      footer={<Footer onClose={onClose} label={d.space ? 'Guardar' : 'Crear espacio'} disabled={!ok} />}
+      footer={<Footer onClose={onClose} label={d.space ? 'Guardar' : 'Crear espacio'} disabled={!ok} icon={d.space ? Check : Plus} />}
     >
       <label className="field">
         <span>Nombre</span>
@@ -53,6 +71,24 @@ function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
           autoFocus
         />
       </label>
+      <div className="field">
+        <span>Icono</span>
+        <div className="icon-grid" role="radiogroup" aria-label="Icono" style={{ ['--c' as string]: color }}>
+          {Object.entries(SPACE_ICONS).map(([key, Icon]) => (
+            <button
+              key={key}
+              type="button"
+              role="radio"
+              aria-checked={key === icon}
+              aria-label={key}
+              className={`icon-opt${key === icon ? ' on' : ''}`}
+              onClick={() => setPicked(key)}
+            >
+              <Icon size={18} />
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="field">
         <span>Color</span>
         <div className="swatches" role="radiogroup" aria-label="Color">
@@ -89,7 +125,7 @@ function SectionDialog({ d, onClose }: { d: Of<'section'>; onClose: () => void }
       title={d.section ? 'Renombrar sección' : 'Nueva sección'}
       onClose={onClose}
       onSubmit={submit}
-      footer={<Footer onClose={onClose} label={d.section ? 'Guardar' : 'Crear sección'} disabled={!ok} />}
+      footer={<Footer onClose={onClose} label={d.section ? 'Guardar' : 'Crear sección'} disabled={!ok} icon={d.section ? Check : Plus} />}
     >
       <label className="field">
         <span>Nombre</span>
@@ -160,7 +196,7 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
       width={560}
       onClose={onClose}
       onSubmit={submit}
-      footer={<Footer onClose={onClose} label={l ? 'Guardar' : 'Agregar'} />}
+      footer={<Footer onClose={onClose} label={l ? 'Guardar' : 'Agregar'} icon={l ? Check : Plus} />}
     >
       <div className="form-grid">
         <label className="field span-2">
@@ -298,6 +334,7 @@ function ImportDialog({ d, onClose }: { d: Of<'import'>; onClose: () => void }) 
           onClose={onClose}
           label={good.length ? `Importar ${good.length}` : 'Importar'}
           disabled={!good.length}
+          icon={Download}
         />
       }
     >

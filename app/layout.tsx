@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { GeistSans } from 'geist/font/sans';
-import { GeistMono } from 'geist/font/mono';
+import '@fontsource-variable/figtree';
+import '@fontsource-variable/bricolage-grotesque';
 import { AuthProvider } from '@/lib/auth';
 import type { FirebaseConfig } from '@/lib/types';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Dashboard',
+  title: 'DAHO Hub',
   description: 'Accesos, cuentas y pagos organizados por espacios.',
   robots: { index: false, follow: false },
 };
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
   return (
-    <html lang="es" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <AuthProvider config={readConfig()} allowedEmails={allowed}>

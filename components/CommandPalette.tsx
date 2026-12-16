@@ -4,13 +4,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { useData } from '@/lib/data';
+import { SpaceIcon } from '@/lib/icons';
 import { hostOf } from '@/lib/util';
 import { Favicon } from './Favicon';
 import { useUI } from './ui';
 
 type Result =
   | { kind: 'link'; id: string; title: string; sub: string; url: string }
-  | { kind: 'space'; id: string; title: string; sub: string; color: string };
+  | { kind: 'space'; id: string; title: string; sub: string; color: string; icon?: string };
 
 const norm = (s: string) =>
   s
@@ -40,11 +41,11 @@ export function CommandPalette() {
         id: l.id,
         title: l.title,
         url: l.url,
-        sub: [l.account || hostOf(l.url), `${spaceName(l.spaceId)} / ${sectionName(l.sectionId)}`].join(' · '),
+        sub: `${l.account || hostOf(l.url)}, en ${spaceName(l.spaceId)} / ${sectionName(l.sectionId)}`,
       }));
     const spaces: Result[] = data.spaces
       .filter((s) => !query || norm(s.name).includes(query))
-      .map((s) => ({ kind: 'space', id: s.id, title: s.name, sub: 'Espacio', color: s.color }));
+      .map((s) => ({ kind: 'space', id: s.id, title: s.name, sub: 'Espacio', color: s.color, icon: s.icon }));
     return query ? [...links, ...spaces] : [...spaces, ...links];
   }, [q, data.links, data.spaces, data.sections]);
 
@@ -67,7 +68,7 @@ export function CommandPalette() {
     <div className="overlay top" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div className="palette" role="dialog" aria-modal="true" aria-label="Buscar">
         <div className="palette-input">
-          <Search size={16} />
+          <Search size={18} />
           <input
             autoFocus
             value={q}
@@ -100,9 +101,11 @@ export function CommandPalette() {
               onClick={() => run(r)}
             >
               {r.kind === 'link' ? (
-                <Favicon url={r.url} title={r.title} size={20} />
+                <Favicon url={r.url} title={r.title} size={22} />
               ) : (
-                <span className="dot" style={{ background: r.color }} />
+                <span className="palette-icon" style={{ color: r.color }}>
+                  <SpaceIcon icon={r.icon} size={18} />
+                </span>
               )}
               <span className="palette-title">{r.title}</span>
               <span className="palette-sub">{r.sub}</span>

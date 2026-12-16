@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import type { LinkItem, Section, Space } from '@/lib/types';
+import { Trash2, X } from 'lucide-react';
 import { Modal } from './Modal';
 
 export type Dialog =
@@ -76,9 +77,11 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
           footer={
             <>
               <button type="button" className="btn" onClick={() => answer(false)} autoFocus>
+                <X size={16} />
                 Cancelar
               </button>
               <button type="submit" className="btn danger">
+                <Trash2 size={16} />
                 {ask.action}
               </button>
             </>

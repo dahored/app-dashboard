@@ -7,6 +7,7 @@ import { DataProvider, useData } from '@/lib/data';
 import { CommandPalette } from './CommandPalette';
 import { Dialogs } from './Dialogs';
 import { Login } from './Login';
+import { Logo } from './Logo';
 import { Sidebar } from './Sidebar';
 import { UIProvider, useUI } from './ui';
 
@@ -35,11 +36,14 @@ function Frame({ children }: { children: React.ReactNode }) {
       <div className="main">
         <div className="topbar">
           <button type="button" className="icon-btn" aria-label="Abrir menú" onClick={() => setNavOpen(true)}>
-            <MenuIcon size={18} />
+            <MenuIcon size={20} />
           </button>
-          <span className="topbar-title">Dashboard</span>
+          <span className="topbar-title">
+            <Logo size={20} />
+            DAHO Hub
+          </span>
           <button type="button" className="icon-btn" aria-label="Buscar" onClick={() => ui.setPaletteOpen(true)}>
-            <Search size={18} />
+            <Search size={20} />
           </button>
         </div>
         {!config && (

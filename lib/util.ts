@@ -36,7 +36,7 @@ export function titleFromUrl(url: string): string {
 }
 
 export function faviconOf(url: string): string {
-  return `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(hostOf(url))}`;
+  return `https://www.google.com/s2/favicons?sz=128&domain=${encodeURIComponent(hostOf(url))}`;
 }
 
 export function plural(n: number, one: string, many: string): string {

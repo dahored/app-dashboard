@@ -69,7 +69,7 @@ export function Modal({
         <header className="modal-head">
           <h2>{title}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar">
-            <X size={16} />
+            <X size={18} />
           </button>
         </header>
         <div className="modal-body">{children}</div>

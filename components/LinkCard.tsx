@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, CornerDownRight, Pencil, Star, Trash2 } from 'lucide-react';
+import { ChevronDown, CornerDownRight, Pencil, Star, Trash2, Wallet } from 'lucide-react';
 import { useData } from '@/lib/data';
 import type { LinkItem } from '@/lib/types';
 import { hostOf } from '@/lib/util';
@@ -32,9 +32,6 @@ function CardBody({
   const { removeLink } = useActions();
   const children = data.links.filter((l) => l.parentId === link.id).length;
   const payout = link.payoutId ? data.links.find((l) => l.id === link.payoutId) : null;
-  const sub = [link.account || hostOf(link.url), payout ? `Paga ${payout.title}` : '', context ?? '']
-    .filter(Boolean)
-    .join(' · ');
 
   const items: MenuItem[] = [
     {
@@ -77,10 +74,24 @@ function CardBody({
           data.touchLinks([link.id]);
         }}
       >
-        <Favicon url={link.url} title={link.title} />
+        <Favicon url={link.url} title={link.title} size={28} />
         <span className="card-text">
           <span className="card-title">{link.title}</span>
-          <span className="card-sub">{sub}</span>
+          <span className="card-sub">
+            <span className="trunc">{link.account || hostOf(link.url)}</span>
+            {payout && (
+              <span className="card-tag" title={`Paga en ${payout.title}`}>
+                <Wallet size={12} />
+                {payout.title}
+              </span>
+            )}
+            {context && (
+              <span className="card-tag">
+                <span className="dot" style={{ background: 'var(--c)' }} />
+                {context}
+              </span>
+            )}
+          </span>
         </span>
       </a>
       <div className="card-actions">
@@ -103,7 +114,7 @@ function CardBody({
           aria-pressed={link.favorite}
           onClick={() => data.updateLink(link.id, { favorite: !link.favorite })}
         >
-          <Star size={15} fill={link.favorite ? 'currentColor' : 'none'} />
+          <Star size={16} fill={link.favorite ? 'currentColor' : 'none'} />
         </button>
         <Menu items={items} label={`Opciones de ${link.title}`} small />
       </div>

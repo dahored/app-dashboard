@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { ArrowDown, ArrowUp, ExternalLink, ListPlus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, CornerDownRight, ExternalLink, Home, ListPlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useActions } from '@/components/actions';
 import { SortableLinkCard } from '@/components/LinkCard';
 import { Menu } from '@/components/Menu';
 import { SortableList } from '@/components/Sortable';
 import { useUI } from '@/components/ui';
 import { useData } from '@/lib/data';
+import { sectionIcon, SpaceIcon } from '@/lib/icons';
 import type { Section } from '@/lib/types';
 import { plural } from '@/lib/util';
 
@@ -22,21 +23,25 @@ function SectionBlock({ section, index, total }: { section: Section; index: numb
   const top = all.filter((l) => !l.parentId);
   const parent = top.find((l) => l.id === expanded);
   const children = parent ? all.filter((l) => l.parentId === parent.id) : [];
+  const Icon = sectionIcon(section.name);
   const add = (parentId: string | null = null) =>
     ui.openDialog({ type: 'link', spaceId: section.spaceId, sectionId: section.id, parentId });
 
   return (
     <section className="block" id={section.id}>
       <div className="block-head">
-        <h2>{section.name}</h2>
+        <h2>
+          <Icon size={18} />
+          {section.name}
+        </h2>
         <span className="meta">{all.length}</span>
         <span className="grow" />
         <button type="button" className="btn sm" disabled={!all.length} onClick={() => openAll(all)}>
-          <ExternalLink size={14} />
+          <ExternalLink size={15} />
           Abrir todo
         </button>
         <button type="button" className="btn sm" onClick={() => add()}>
-          <Plus size={14} />
+          <Plus size={15} />
           Acceso
         </button>
         <Menu
@@ -67,7 +72,7 @@ function SectionBlock({ section, index, total }: { section: Section; index: numb
 
       {top.length === 0 ? (
         <button type="button" className="empty-row" onClick={() => add()}>
-          <Plus size={15} />
+          <Plus size={17} />
           Agregar el primer acceso
         </button>
       ) : (
@@ -88,15 +93,18 @@ function SectionBlock({ section, index, total }: { section: Section; index: numb
       {parent && children.length > 0 && (
         <div className="subpanel">
           <div className="block-head">
-            <h3>Subcuentas de {parent.title}</h3>
+            <h3>
+              <CornerDownRight size={16} />
+              Subcuentas de {parent.title}
+            </h3>
             <span className="meta">{children.length}</span>
             <span className="grow" />
             <button type="button" className="btn sm" onClick={() => openAll(children)}>
-              <ExternalLink size={14} />
+              <ExternalLink size={15} />
               Abrir todo
             </button>
             <button type="button" className="btn sm" onClick={() => add(parent.id)}>
-              <Plus size={14} />
+              <Plus size={15} />
               Subcuenta
             </button>
           </div>
@@ -135,6 +143,7 @@ export default function SpacePage() {
           <p>Puede que lo hayas borrado desde otro dispositivo.</p>
           <div className="row">
             <Link className="btn primary" href="/">
+              <Home size={16} />
               Ir a Inicio
             </Link>
           </div>
@@ -152,15 +161,15 @@ export default function SpacePage() {
     <div style={{ ['--c' as string]: space.color }}>
       <header className="page-head">
         <div className="page-title">
-          <span className="dot lg" style={{ background: space.color }} />
+          <SpaceIcon icon={space.icon} size={28} />
           <h1>{space.name}</h1>
           <span className="meta">
-            {plural(sections.length, 'sección', 'secciones')} · {plural(links.length, 'acceso', 'accesos')}
+            {plural(sections.length, 'sección', 'secciones')}, {plural(links.length, 'acceso', 'accesos')}
           </span>
         </div>
         <div className="row">
           <button type="button" className="btn" disabled={!scope.length} onClick={() => openAll(scope)}>
-            <ExternalLink size={15} />
+            <ExternalLink size={16} />
             Abrir todo
           </button>
           <button
@@ -168,7 +177,7 @@ export default function SpacePage() {
             className="btn primary"
             onClick={() => ui.openDialog({ type: 'section', spaceId: space.id })}
           >
-            <Plus size={15} />
+            <Plus size={16} />
             Nueva sección
           </button>
           <Menu
@@ -194,7 +203,7 @@ export default function SpacePage() {
           className="empty-row"
           onClick={() => ui.openDialog({ type: 'section', spaceId: space.id })}
         >
-          <Plus size={15} />
+          <Plus size={17} />
           Crear la primera sección, por ejemplo Plataformas, Pagos o Cuentas
         </button>
       ) : (
