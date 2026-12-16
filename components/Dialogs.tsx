@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Check, Download, FolderInput, Pencil, Plus, X, type LucideIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useData } from '@/lib/data';
-import { guessSpaceIcon, sectionIcon, SPACE_ICONS, SpaceIcon } from '@/lib/icons';
+import { guessSectionIcon, guessSpaceIcon, sectionIcon, SPACE_ICONS, SpaceIcon } from '@/lib/icons';
 import { Favicon } from './Favicon';
 import { LinkPanel } from './LinkPanel';
 import { Select, type SelectOption } from './Select';
@@ -75,26 +75,12 @@ function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
           placeholder="Clipping, Streaming, Finanzas…"
           maxLength={40}
           autoFocus
+          autoComplete="off"
+          data-1p-ignore
+          data-lpignore="true"
         />
       </label>
-      <div className="field">
-        <span>Icono</span>
-        <div className="icon-grid" role="radiogroup" aria-label="Icono" style={{ ['--c' as string]: color }}>
-          {Object.entries(SPACE_ICONS).map(([key, Icon]) => (
-            <button
-              key={key}
-              type="button"
-              role="radio"
-              aria-checked={key === icon}
-              aria-label={key}
-              className={`icon-opt${key === icon ? ' on' : ''}`}
-              onClick={() => setPicked(key)}
-            >
-              <Icon size={18} />
-            </button>
-          ))}
-        </div>
-      </div>
+      <IconGrid value={icon} color={color} onPick={setPicked} />
       <div className="field">
         <span>Color</span>
         <div className="swatches" role="radiogroup" aria-label="Color">
@@ -116,19 +102,48 @@ function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
   );
 }
 
+/** Cuadricula de iconos (espacios y secciones), con el color del espacio. */
+function IconGrid({ value, color, onPick }: { value: string; color: string; onPick: (k: string) => void }) {
+  return (
+    <div className="field">
+      <span>Icono</span>
+      <div className="icon-grid" role="radiogroup" aria-label="Icono" style={{ ['--c' as string]: color }}>
+        {Object.entries(SPACE_ICONS).map(([key, Icon]) => (
+          <button
+            key={key}
+            type="button"
+            role="radio"
+            aria-checked={key === value}
+            aria-label={key}
+            className={`icon-opt${key === value ? ' on' : ''}`}
+            onClick={() => onPick(key)}
+          >
+            <Icon size={18} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function SectionDialog({ d, onClose }: { d: Of<'section'>; onClose: () => void }) {
   const data = useData();
   const [name, setName] = useState(d.section?.name ?? '');
+  // Mientras no elijas un icono, se sugiere uno segun el nombre.
+  const [picked, setPicked] = useState<string | null>(d.section?.icon ?? null);
+  const icon = picked ?? guessSectionIcon(name);
+  const color = data.spaces.find((s) => s.id === d.spaceId)?.color ?? SPACE_COLORS[6];
   const ok = name.trim().length > 0;
   const submit = async () => {
     if (!ok) return;
     onClose();
-    if (d.section) await data.updateSection(d.section.id, name.trim());
-    else await data.createSection(d.spaceId, name.trim());
+    if (d.section) await data.updateSection(d.section.id, { name: name.trim(), icon });
+    else await data.createSection(d.spaceId, name.trim(), icon);
   };
   return (
     <Modal
-      title={d.section ? 'Renombrar sección' : 'Nueva sección'}
+      title={d.section ? 'Editar sección' : 'Nueva sección'}
+      width={500}
       onClose={onClose}
       onSubmit={submit}
       footer={<Footer onClose={onClose} label={d.section ? 'Guardar' : 'Crear sección'} disabled={!ok} icon={d.section ? Check : Plus} />}
@@ -142,8 +157,12 @@ function SectionDialog({ d, onClose }: { d: Of<'section'>; onClose: () => void }
           placeholder="Plataformas, Pagos, Cuentas…"
           maxLength={40}
           autoFocus
+          autoComplete="off"
+          data-1p-ignore
+          data-lpignore="true"
         />
       </label>
+      <IconGrid value={icon} color={color} onPick={setPicked} />
     </Modal>
   );
 }
@@ -198,7 +217,7 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
     data.sections
       .filter((s) => s.spaceId === sp.id)
       .map((s) => {
-        const Icon = sectionIcon(s.name);
+        const Icon = sectionIcon(s);
         return {
           value: s.id,
           label: s.name,

@@ -53,7 +53,7 @@ export function LinkPanel({
     data.sections
       .filter((s) => s.spaceId === sp.id)
       .map((s) => {
-        const Icon = sectionIcon(s.name);
+        const Icon = sectionIcon(s);
         const n = data.links.filter((x) => x.sectionId === s.id && x.id !== selfId).length;
         return {
           value: s.id,

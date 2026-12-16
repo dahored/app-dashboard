@@ -70,7 +70,7 @@ function SpaceRow({
       {isOpen && (
         <ul className="nav-sub">
           {sections.map((s) => {
-            const Icon = sectionIcon(s.name);
+            const Icon = sectionIcon(s);
             return (
             <li key={s.id}>
               <Link

@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Banknote,
   BookOpen,
   Bot,
@@ -12,6 +13,9 @@ import {
   Globe,
   Heart,
   Home,
+  Link2,
+  Mail,
+  Monitor,
   LayoutGrid,
   Mic,
   Music,
@@ -19,8 +23,12 @@ import {
   Radio,
   Rocket,
   Scissors,
+  Server,
   Share2,
+  ShieldCheck,
   ShoppingBag,
+  Smartphone,
+  Sparkles,
   Star,
   Trophy,
   Users,
@@ -30,7 +38,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-/** Iconos que se pueden elegir para un espacio. La clave es lo que se guarda. */
+/** Iconos que se pueden elegir para un espacio o una seccion. La clave es lo que se guarda.
+ *  Son 36 para que la cuadricula quede en 4 filas de 9. */
 export const SPACE_ICONS: Record<string, LucideIcon> = {
   folder: Folder,
   scissors: Scissors,
@@ -59,6 +68,15 @@ export const SPACE_ICONS: Record<string, LucideIcon> = {
   trophy: Trophy,
   heart: Heart,
   grid: LayoutGrid,
+  share: Share2,
+  sparkles: Sparkles,
+  monitor: Monitor,
+  server: Server,
+  smartphone: Smartphone,
+  mail: Mail,
+  shield: ShieldCheck,
+  chart: BarChart3,
+  link: Link2,
 };
 
 export function SpaceIcon({ icon, size = 16 }: { icon?: string; size?: number }) {
@@ -91,15 +109,26 @@ export function guessSpaceIcon(name: string): string {
   return rules.find(([re]) => re.test(n))?.[1] ?? 'folder';
 }
 
-/** Icono de una seccion segun su nombre (no se guarda, se deduce). */
-export function sectionIcon(name: string): LucideIcon {
+/** Icono sugerido para una seccion segun su nombre. */
+export function guessSectionIcon(name: string): string {
   const n = norm(name);
-  if (/pago|cobro|banco|finan|dinero/.test(n)) return Wallet;
-  if (/red|social/.test(n)) return Share2;
-  if (/cuenta|perfil|usuario/.test(n)) return Users;
-  if (/herramienta|tool|util/.test(n)) return Wrench;
-  if (/app|proyecto/.test(n)) return Rocket;
-  if (/panel|dashboard|analit/.test(n)) return LayoutGrid;
-  if (/video|clip/.test(n)) return Clapperboard;
-  return Globe;
+  const rules: [RegExp, string][] = [
+    [/pago|cobro|banco|finan|dinero/, 'wallet'],
+    [/red|social/, 'share'],
+    [/cuenta|perfil|usuario/, 'users'],
+    [/herramienta|tool|util/, 'wrench'],
+    [/app|proyecto/, 'rocket'],
+    [/panel|dashboard|analit/, 'grid'],
+    [/video|clip/, 'clapperboard'],
+    [/\bia\b|\bai\b|inteligencia|bot/, 'sparkles'],
+    [/local|servidor|server/, 'server'],
+    [/correo|mail/, 'mail'],
+    [/estadistica|metrica/, 'chart'],
+  ];
+  return rules.find(([re]) => re.test(n))?.[1] ?? 'globe';
+}
+
+/** Icono de una seccion: el que elegiste o, si no hay, uno segun su nombre. */
+export function sectionIcon(section: { name: string; icon?: string }): LucideIcon {
+  return SPACE_ICONS[section.icon || guessSectionIcon(section.name)] ?? Globe;
 }

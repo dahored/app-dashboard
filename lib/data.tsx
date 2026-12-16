@@ -20,8 +20,8 @@ type Data = {
   updateSpace(id: string, patch: Partial<Pick<Space, 'name' | 'color' | 'icon'>>): Promise<void>;
   deleteSpace(id: string): Promise<void>;
   reorderSpaces(ids: string[]): Promise<void>;
-  createSection(spaceId: string, name: string): Promise<string>;
-  updateSection(id: string, name: string): Promise<void>;
+  createSection(spaceId: string, name: string, icon?: string): Promise<string>;
+  updateSection(id: string, patch: { name?: string; icon?: string }): Promise<void>;
   deleteSection(id: string): Promise<void>;
   moveSection(id: string, dir: -1 | 1): Promise<void>;
   moveSectionToSpace(id: string, spaceId: string): Promise<void>;
@@ -115,13 +115,13 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         ]),
       reorderSpaces: (ids) =>
         write(ids.map((id, order) => ({ type: 'update', col: 'spaces', id, data: { order } }))),
-      async createSection(spaceId, name) {
+      async createSection(spaceId, name, icon) {
         const id = uid();
         const order = nextOrder(sections.filter((s) => s.spaceId === spaceId));
-        await write([{ type: 'set', col: 'sections', id, data: { spaceId, name, order } }]);
+        await write([{ type: 'set', col: 'sections', id, data: { spaceId, name, order, ...(icon ? { icon } : {}) } }]);
         return id;
       },
-      updateSection: (id, name) => write([{ type: 'update', col: 'sections', id, data: { name } }]),
+      updateSection: (id, patch) => write([{ type: 'update', col: 'sections', id, data: patch }]),
       deleteSection: (id) =>
         write([
           ...links.filter((l) => l.sectionId === id).map((l) => ({ type: 'delete' as const, col: 'links' as const, id: l.id })),

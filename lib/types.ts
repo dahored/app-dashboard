@@ -12,6 +12,8 @@ export type Section = {
   id: string;
   spaceId: string;
   name: string;
+  /** Clave de SPACE_ICONS; si falta se deduce del nombre. */
+  icon?: string;
   order: number;
 };
 

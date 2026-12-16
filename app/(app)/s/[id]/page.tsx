@@ -23,7 +23,7 @@ function SectionBlock({ section, index, total }: { section: Section; index: numb
   const top = all.filter((l) => !l.parentId);
   const parent = top.find((l) => l.id === expanded);
   const children = parent ? all.filter((l) => l.parentId === parent.id) : [];
-  const Icon = sectionIcon(section.name);
+  const Icon = sectionIcon(section);
   const add = (parentId: string | null = null) =>
     ui.openDialog({ type: 'link', spaceId: section.spaceId, sectionId: section.id, parentId });
 
@@ -54,7 +54,7 @@ function SectionBlock({ section, index, total }: { section: Section; index: numb
               onSelect: () => ui.openDialog({ type: 'import', spaceId: section.spaceId, sectionId: section.id }),
             },
             {
-              label: 'Renombrar',
+              label: 'Editar',
               icon: Pencil,
               onSelect: () => ui.openDialog({ type: 'section', spaceId: section.spaceId, section }),
             },
