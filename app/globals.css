@@ -1208,7 +1208,7 @@ kbd {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 36px;
 }
@@ -1287,7 +1287,7 @@ kbd {
 .empty-steps {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin: 14px 0;
 }
@@ -1424,6 +1424,7 @@ kbd {
 
 .modal-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   padding: 6px 24px 24px;
   overflow-y: auto;
@@ -1449,7 +1450,7 @@ kbd {
 
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px 12px;
 }
 
@@ -1457,8 +1458,10 @@ kbd {
   grid-column: 1 / -1;
 }
 
+/* minmax(0, 1fr): un valor largo se corta con "…" en vez de estirar el campo. */
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
   min-width: 0;
 }
@@ -1530,8 +1533,13 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
+.link-panel {
+  min-width: 0;
+}
+
 .link-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 4px 14px 14px;
 }
@@ -1582,6 +1590,7 @@ kbd {
 
 .rel-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -1698,6 +1707,7 @@ select.input {
 /* ---------- Selector (Floating UI) ---------- */
 
 .select-trigger {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1838,6 +1848,11 @@ select.input {
 
 .select-opt.selected .select-check {
   visibility: visible;
+}
+
+.select-icons,
+.select-chevron {
+  flex: none;
 }
 
 .select-icons {
@@ -2195,7 +2210,7 @@ select.input {
 
 .preview-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -2252,13 +2267,13 @@ select.input {
   }
 
   .stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 980px) {
   .login {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .login-preview {
@@ -2327,7 +2342,7 @@ select.input {
   }
 
   .stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   h1 {
@@ -2343,7 +2358,7 @@ select.input {
 
   .grid,
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .page-head .row {
@@ -2398,7 +2413,7 @@ select.input {
   }
 
   .empty-steps {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .empty-card .row {
