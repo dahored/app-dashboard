@@ -57,7 +57,7 @@ function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
     if (!ok) return;
     onClose();
     if (d.space) await data.updateSpace(d.space.id, { name: name.trim(), color, icon });
-    else router.push(`/s/${await data.createSpace(name.trim(), color, icon)}`);
+    else router.push(`/spaces/${await data.createSpace(name.trim(), color, icon)}`);
   };
   return (
     <Modal
@@ -507,7 +507,7 @@ function MoveSectionDialog({ d, onClose }: { d: Of<'moveSection'>; onClose: () =
     onClose();
     await data.moveSectionToSpace(d.section.id, spaceId);
     ui.toast(`${d.section.name} se movió a ${spaceName}.`);
-    router.push(`/s/${spaceId}?section=${d.section.id}`);
+    router.push(`/spaces/${spaceId}?section=${d.section.id}`);
   };
 
   return (

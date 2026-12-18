@@ -57,7 +57,7 @@ export function CommandPalette() {
   const run = (r: Result | undefined) => {
     if (!r) return;
     close();
-    if (r.kind === 'space') router.push(`/s/${r.id}`);
+    if (r.kind === 'space') router.push(`/spaces/${r.id}`);
     else {
       window.open(r.url, '_blank', 'noopener,noreferrer');
       data.touchLinks([r.id]);

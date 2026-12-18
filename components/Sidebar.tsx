@@ -55,7 +55,7 @@ function SpaceRow({
           <SpaceIcon icon={space.icon} size={18} />
         </button>
         <Link
-          href={`/s/${space.id}`}
+          href={`/spaces/${space.id}`}
           className="nav-link"
           draggable={false}
           {...drag.listeners}
@@ -75,7 +75,7 @@ function SpaceRow({
             return (
             <li key={s.id}>
               <Link
-                href={`/s/${space.id}?section=${s.id}`}
+                href={`/spaces/${space.id}?section=${s.id}`}
                 className={`nav-item sub${current === s.id ? ' active' : ''}`}
                 onClick={onNavigate}
               >
@@ -149,8 +149,8 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
             <span className="nav-label">Inicio</span>
           </Link>
           <Link
-            href="/enlaces"
-            className={`nav-item${pathname.startsWith('/enlaces') ? ' active' : ''}`}
+            href="/links"
+            className={`nav-item${pathname.startsWith('/links') ? ' active' : ''}`}
             onClick={onClose}
           >
             <QrCode size={18} />
@@ -193,7 +193,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
                   <SpaceRow
                     key={s.id}
                     space={s}
-                    active={pathname === `/s/${s.id}`}
+                    active={pathname === `/spaces/${s.id}`}
                     expanded={expanded[s.id]}
                     onToggle={(open) => toggleSpace(s.id, open)}
                     onNavigate={onClose}

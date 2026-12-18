@@ -168,7 +168,7 @@ export default function HomePage() {
             const nSec = data.sections.filter((x) => x.spaceId === s.id).length;
             return (
               <div className="card tint" key={s.id} style={{ ['--c' as string]: s.color }}>
-                <Link className="card-main" href={`/s/${s.id}`}>
+                <Link className="card-main" href={`/spaces/${s.id}`}>
                   <SpaceIcon icon={s.icon} size={24} />
                   <span className="card-text">
                     <span className="card-title">{s.name}</span>

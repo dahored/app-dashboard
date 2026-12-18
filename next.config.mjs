@@ -10,6 +10,14 @@ const shortHost = (() => {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   devIndicators: false,
+  // Direcciones antiguas (de antes de pasar las rutas a ingles) siguen funcionando.
+  async redirects() {
+    const notShort = [{ type: 'host', value: shortHost }];
+    return [
+      { source: '/s/:id', missing: notShort, destination: '/spaces/:id', permanent: false },
+      { source: '/enlaces', missing: notShort, destination: '/links', permanent: false },
+    ];
+  },
   async rewrites() {
     return {
       beforeFiles: [
