@@ -39,7 +39,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <AuthProvider config={readConfig()} allowedEmails={allowed}>
+        <AuthProvider
+          config={readConfig()}
+          allowedEmails={allowed}
+          shortBase={(process.env.SHORT_BASE_URL || 'https://go.myappcube.com').replace(/\/+$/, '')}
+        >
           {children}
         </AuthProvider>
       </body>

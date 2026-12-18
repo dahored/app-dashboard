@@ -8,6 +8,8 @@ export type AppUser = { uid: string; name: string; email: string; photo: string 
 type AuthState = {
   /** null = sin Firebase configurado (modo local). */
   config: FirebaseConfig | null;
+  /** Dominio de los enlaces cortos, por ejemplo https://go.myappcube.com */
+  shortBase: string;
   user: AppUser | null;
   loading: boolean;
   error: string | null;
@@ -22,10 +24,12 @@ const LOCAL_USER: AppUser = { uid: 'local', name: 'Modo local', email: 'Sin Fire
 export function AuthProvider({
   config,
   allowedEmails,
+  shortBase,
   children,
 }: {
   config: FirebaseConfig | null;
   allowedEmails: string[];
+  shortBase: string;
   children: React.ReactNode;
 }) {
   const [user, setUser] = useState<AppUser | null>(config ? null : LOCAL_USER);
@@ -93,8 +97,8 @@ export function AuthProvider({
   }, [config]);
 
   const value = useMemo(
-    () => ({ config, user, loading, error, signIn, signOut }),
-    [config, user, loading, error, signIn, signOut],
+    () => ({ config, shortBase, user, loading, error, signIn, signOut }),
+    [config, shortBase, user, loading, error, signIn, signOut],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

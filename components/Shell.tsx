@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { Menu as MenuIcon, Search } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { DataProvider, useData } from '@/lib/data';
+import { ShortProvider } from '@/lib/short';
 import { CommandPalette } from './CommandPalette';
 import { Dialogs } from './Dialogs';
 import { Login } from './Login';
@@ -67,9 +68,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   if (!user) return <Login />;
   return (
     <DataProvider>
-      <UIProvider>
-        <Frame>{children}</Frame>
-      </UIProvider>
+      <ShortProvider>
+        <UIProvider>
+          <Frame>{children}</Frame>
+        </UIProvider>
+      </ShortProvider>
     </DataProvider>
   );
 }

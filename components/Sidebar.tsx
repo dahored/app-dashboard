@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Home, LogOut, Moon, Plus, Search, Sun } from 'lucide-react';
+import { Home, LogOut, Moon, Plus, QrCode, Search, Sun } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useData } from '@/lib/data';
+import { useShort } from '@/lib/short';
 import { sectionIcon, SpaceIcon } from '@/lib/icons';
 import type { Space } from '@/lib/types';
 import { Logo } from './Logo';
@@ -94,6 +95,7 @@ function SpaceRow({
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user, config, signOut } = useAuth();
   const data = useData();
+  const short = useShort();
   const ui = useUI();
   const pathname = usePathname();
   const [dark, setDark] = useState(false);
@@ -145,6 +147,15 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           <Link href="/" className={`nav-item${pathname === '/' ? ' active' : ''}`} onClick={onClose}>
             <Home size={18} />
             <span className="nav-label">Inicio</span>
+          </Link>
+          <Link
+            href="/enlaces"
+            className={`nav-item${pathname.startsWith('/enlaces') ? ' active' : ''}`}
+            onClick={onClose}
+          >
+            <QrCode size={18} />
+            <span className="nav-label">Enlaces</span>
+            {short.items.length > 0 && <span className="nav-count">{short.items.length}</span>}
           </Link>
 
           <div className="nav-head">
