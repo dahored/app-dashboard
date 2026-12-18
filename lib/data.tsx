@@ -72,7 +72,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           }),
         );
       } catch {
-        setFailed('No se pudo conectar con la base de datos.');
+        setFailed('No se pudo conectar con la base de datos.'); // se traduce al mostrarse
       }
     })();
     return () => {

@@ -9,6 +9,7 @@ import type { RelKind, Relation } from '@/lib/types';
 import { hostOf } from '@/lib/util';
 import { Favicon } from './Favicon';
 import { MultiSelect, Select, type SelectOption } from './Select';
+import { useT } from '@/lib/i18n';
 
 /**
  * "Enlazar app": tipo de enlace (pills) -> seccion -> apps de esa seccion.
@@ -37,6 +38,7 @@ export function LinkPanel({
   incomingIds?: string[];
 }) {
   const data = useData();
+  const t = useT();
   const selfIsPayment = isPaymentSection(data.sections.find((s) => s.id === selfSectionId)?.name ?? '');
   // En una app de pagos (Whop), "Pagos" propone las apps que te pagan, no otras apps de pagos.
   const suggest = (k: RelKind) =>
@@ -59,7 +61,7 @@ export function LinkPanel({
           value: s.id,
           label: s.name,
           group: sp.name,
-          hint: n === 1 ? '1 app' : `${n} apps`,
+          hint: n === 1 ? t('1 app') : t('{n} apps', { n }),
           icon: <Icon size={17} style={{ color: sp.color }} />,
         };
       }),
@@ -69,7 +71,7 @@ export function LinkPanel({
   const appOptions: SelectOption[] = appsHere.map((x) => ({
     value: x.id,
     label: x.title,
-    hint: incomingIds.includes(x.id) ? 'Ya enlaza aquí' : x.account || hostOf(x.url),
+    hint: incomingIds.includes(x.id) ? t('Ya enlaza aquí') : x.account || hostOf(x.url),
     disabled: incomingIds.includes(x.id),
     icon: <Favicon url={x.url} title={x.title} size={20} />,
   }));
@@ -103,13 +105,13 @@ export function LinkPanel({
           {enabled && <Check size={13} strokeWidth={3} />}
         </span>
         <Link2 size={17} />
-        Enlazar app
+        {t('Enlazar app')}
         {relations.length > 0 && <span className="link-count">{relations.length}</span>}
       </button>
 
       {enabled && (
         <div className="link-body">
-          <div className="pills" role="radiogroup" aria-label="Tipo de enlace">
+          <div className="pills" role="radiogroup" aria-label={t('Tipo de enlace')}>
             {REL_KINDS.map((k) => (
               <button
                 key={k.id}
@@ -120,30 +122,30 @@ export function LinkPanel({
                 onClick={() => pickKind(k.id)}
               >
                 <k.icon size={15} />
-                {k.label}
+                {t(k.label)}
               </button>
             ))}
           </div>
           <p className="field-hint">
             {kind === 'pagos' && selfIsPayment
-              ? 'Qué apps te pagan aquí: Vyro y Clipea en Whop, ElevenLabs y Kick en Strike.'
-              : current.hint}
+              ? t('Qué apps te pagan aquí: Vyro y Clipea en Whop, ElevenLabs y Kick en Strike.')
+              : t(current.hint)}
           </p>
 
           <div className="form-grid">
             <div className="field">
-              <span>Enlazar con</span>
-              <Select label="Enlazar con" value={sectionId} onChange={setSectionId} options={sectionOptions} />
+              <span>{t('Enlazar con')}</span>
+              <Select label={t('Enlazar con')} value={sectionId} onChange={setSectionId} options={sectionOptions} />
             </div>
             <div className="field">
-              <span>Apps</span>
+              <span>{t('Apps')}</span>
               <MultiSelect
-                label="Apps"
+                label={t('Apps')}
                 values={selectedHere}
                 onChange={setApps}
                 options={appOptions}
-                placeholder="Elegir apps"
-                empty="Esta sección no tiene apps todavía."
+                placeholder={t('Elegir apps')}
+                empty={t('Esta sección no tiene apps todavía.')}
               />
             </div>
           </div>
@@ -169,7 +171,7 @@ export function LinkPanel({
                     <button
                       type="button"
                       className="icon-btn sm"
-                      aria-label={`Quitar enlace con ${item.title}`}
+                      aria-label={t('Quitar enlace con {name}', { name: item.title })}
                       onClick={() => onChange(relations.filter((x) => x.to !== r.to))}
                     >
                       <X size={16} />

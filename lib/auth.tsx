@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { FirebaseConfig } from './types';
+import { tr } from './tr';
 
 export type AppUser = { uid: string; name: string; email: string; photo: string | null };
 
@@ -10,6 +11,10 @@ type AuthState = {
   config: FirebaseConfig | null;
   /** Dominio de los enlaces cortos, por ejemplo https://go.myappcube.com */
   shortBase: string;
+  /** Si esta cuenta puede crear enlaces cortos y QR (solo los correos de SHORT_ADMINS). */
+  canShorten: boolean;
+  /** true si cualquier cuenta de Google puede entrar. */
+  openSignup: boolean;
   user: AppUser | null;
   loading: boolean;
   error: string | null;
@@ -24,11 +29,15 @@ const LOCAL_USER: AppUser = { uid: 'local', name: 'Modo local', email: 'Sin Fire
 export function AuthProvider({
   config,
   allowedEmails,
+  shortAdmins,
   shortBase,
   children,
 }: {
   config: FirebaseConfig | null;
+  /** Vacio: entra cualquier cuenta de Google; cada una ve solo sus datos. */
   allowedEmails: string[];
+  /** Correos que pueden crear enlaces cortos. Vacio: los mismos de allowedEmails (o todos). */
+  shortAdmins: string[];
   shortBase: string;
   children: React.ReactNode;
 }) {
@@ -47,13 +56,13 @@ export function AuthProvider({
       unsub = fa.onAuthStateChanged(auth, async (u) => {
         if (u && allowedEmails.length && !allowedEmails.includes((u.email ?? '').toLowerCase())) {
           await fa.signOut(auth);
-          setError(`La cuenta ${u.email} no tiene acceso a este dashboard.`);
+          setError(tr('La cuenta {email} no tiene acceso a este dashboard.', { email: u.email ?? '' }));
           setUser(null);
         } else if (u) {
           setError(null);
           setUser({
             uid: u.uid,
-            name: u.displayName ?? u.email ?? 'Usuario',
+            name: u.displayName ?? u.email ?? tr('Usuario'),
             email: u.email ?? '',
             photo: u.photoURL,
           });
@@ -82,10 +91,10 @@ export function AuthProvider({
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
       setError(
         code === 'auth/unauthorized-domain'
-          ? 'Este dominio no esta autorizado en Firebase Authentication.'
+          ? tr('Este dominio no está autorizado en Firebase Authentication.')
           : code === 'auth/operation-not-allowed'
-            ? 'Activa el proveedor de Google en Firebase Authentication.'
-            : 'No se pudo iniciar sesion. Intenta de nuevo.',
+            ? tr('Activa el proveedor de Google en Firebase Authentication.')
+            : tr('No se pudo iniciar sesión. Intenta de nuevo.'),
       );
     }
   }, [config]);
@@ -97,8 +106,13 @@ export function AuthProvider({
   }, [config]);
 
   const value = useMemo(
-    () => ({ config, shortBase, user, loading, error, signIn, signOut }),
-    [config, shortBase, user, loading, error, signIn, signOut],
+    () => {
+      const admins = shortAdmins.length ? shortAdmins : allowedEmails;
+      const canShorten = !config || !admins.length || admins.includes((user?.email ?? '').toLowerCase());
+      const openSignup = !allowedEmails.length;
+      return { config, shortBase, canShorten, openSignup, user, loading, error, signIn, signOut };
+    },
+    [config, shortBase, shortAdmins, allowedEmails, user, loading, error, signIn, signOut],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

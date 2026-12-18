@@ -15,6 +15,7 @@ import { hostOf, isValidUrl, normalizeUrl, placeOf, titleFromUrl } from '@/lib/u
 import { PlaceBadge } from './PlaceBadge';
 import { Modal } from './Modal';
 import { useUI, type Dialog } from './ui';
+import { useT } from '@/lib/i18n';
 import { SIGNUP_METHODS, SignupIcon, signupMethod, type SignupMethod } from '@/lib/signup';
 
 type Of<T extends Dialog['type']> = Extract<Dialog, { type: T }>;
@@ -30,11 +31,12 @@ function Footer({
   disabled?: boolean;
   icon?: LucideIcon;
 }) {
+  const t = useT();
   return (
     <>
       <button type="button" className="btn" onClick={onClose}>
         <X size={16} />
-        Cancelar
+        {t('Cancelar')}
       </button>
       <button type="submit" className="btn primary" disabled={disabled}>
         <Icon size={16} />
@@ -46,6 +48,7 @@ function Footer({
 
 function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
   const data = useData();
+  const t = useT();
   const router = useRouter();
   const [name, setName] = useState(d.space?.name ?? '');
   const [color, setColor] = useState(d.space?.color ?? SPACE_COLORS[6]);
@@ -61,19 +64,19 @@ function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
   };
   return (
     <Modal
-      title={d.space ? 'Editar espacio' : 'Nuevo espacio'}
+      title={t(d.space ? 'Editar espacio' : 'Nuevo espacio')}
       width={500}
       onClose={onClose}
       onSubmit={submit}
-      footer={<Footer onClose={onClose} label={d.space ? 'Guardar' : 'Crear espacio'} disabled={!ok} icon={d.space ? Check : Plus} />}
+      footer={<Footer onClose={onClose} label={t(d.space ? 'Guardar' : 'Crear espacio')} disabled={!ok} icon={d.space ? Check : Plus} />}
     >
       <label className="field">
-        <span>Nombre</span>
+        <span>{t('Nombre')}</span>
         <input
           className="input"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Clipping, Streaming, Finanzas…"
+          placeholder={t('Clipping, Streaming, Finanzas…')}
           maxLength={40}
           autoFocus
           autoComplete="off"
@@ -83,8 +86,8 @@ function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
       </label>
       <IconGrid value={icon} color={color} onPick={setPicked} />
       <div className="field">
-        <span>Color</span>
-        <div className="swatches" role="radiogroup" aria-label="Color">
+        <span>{t('Color')}</span>
+        <div className="swatches" role="radiogroup" aria-label={t('Color')}>
           {SPACE_COLORS.map((c) => (
             <button
               key={c}
@@ -105,10 +108,11 @@ function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
 
 /** Cuadricula de iconos (espacios y secciones), con el color del espacio. */
 function IconGrid({ value, color, onPick }: { value: string; color: string; onPick: (k: string) => void }) {
+  const t = useT();
   return (
     <div className="field">
-      <span>Icono</span>
-      <div className="icon-grid" role="radiogroup" aria-label="Icono" style={{ ['--c' as string]: color }}>
+      <span>{t('Icono')}</span>
+      <div className="icon-grid" role="radiogroup" aria-label={t('Icono')} style={{ ['--c' as string]: color }}>
         {Object.entries(SPACE_ICONS).map(([key, Icon]) => (
           <button
             key={key}
@@ -129,6 +133,7 @@ function IconGrid({ value, color, onPick }: { value: string; color: string; onPi
 
 function SectionDialog({ d, onClose }: { d: Of<'section'>; onClose: () => void }) {
   const data = useData();
+  const t = useT();
   const [name, setName] = useState(d.section?.name ?? '');
   // Mientras no elijas un icono, se sugiere uno segun el nombre.
   const [picked, setPicked] = useState<string | null>(d.section?.icon ?? null);
@@ -143,19 +148,19 @@ function SectionDialog({ d, onClose }: { d: Of<'section'>; onClose: () => void }
   };
   return (
     <Modal
-      title={d.section ? 'Editar sección' : 'Nueva sección'}
+      title={t(d.section ? 'Editar sección' : 'Nueva sección')}
       width={500}
       onClose={onClose}
       onSubmit={submit}
-      footer={<Footer onClose={onClose} label={d.section ? 'Guardar' : 'Crear sección'} disabled={!ok} icon={d.section ? Check : Plus} />}
+      footer={<Footer onClose={onClose} label={t(d.section ? 'Guardar' : 'Crear sección')} disabled={!ok} icon={d.section ? Check : Plus} />}
     >
       <label className="field">
-        <span>Nombre</span>
+        <span>{t('Nombre')}</span>
         <input
           className="input"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Plataformas, Pagos, Cuentas…"
+          placeholder={t('Plataformas, Pagos, Cuentas…')}
           maxLength={40}
           autoFocus
           autoComplete="off"
@@ -170,6 +175,7 @@ function SectionDialog({ d, onClose }: { d: Of<'section'>; onClose: () => void }
 
 function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
   const data = useData();
+  const t = useT();
   const l = d.link;
   const [title, setTitle] = useState(l?.title ?? '');
   const [url, setUrl] = useState(l?.url ?? '');
@@ -184,8 +190,8 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
     [data.links],
   );
   const signupOptions: SelectOption[] = [
-    { value: '', label: 'Sin definir' },
-    ...SIGNUP_METHODS.map((m) => ({ value: m.id, label: m.label, icon: <SignupIcon method={m.id} size={20} /> })),
+    { value: '', label: t('Sin definir') },
+    ...SIGNUP_METHODS.map((m) => ({ value: m.id, label: t(m.label), icon: <SignupIcon method={m.id} size={20} /> })),
   ];
   const [note, setNote] = useState(l?.note ?? '');
   const [tags, setTags] = useState((l?.tags ?? []).join(', '));
@@ -230,7 +236,7 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
       }),
   );
 
-  const parentOptions: SelectOption[] = [{ value: '', label: 'Ninguna' }, ...parents.map((p) => linkOption(p))];
+  const parentOptions: SelectOption[] = [{ value: '', label: t('Ninguna') }, ...parents.map((p) => linkOption(p))];
 
 
   const urlOk = isValidUrl(url);
@@ -273,18 +279,18 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
 
   return (
     <Modal
-      title={l ? 'Editar acceso' : d.parentId ? 'Nueva subcuenta' : 'Nuevo acceso'}
+      title={t(l ? 'Editar acceso' : d.parentId ? 'Nueva subcuenta' : 'Nuevo acceso')}
       width={560}
       onClose={onClose}
       onSubmit={submit}
-      footer={<Footer onClose={onClose} label={l ? 'Guardar' : 'Agregar'} icon={l ? Check : Plus} />}
+      footer={<Footer onClose={onClose} label={t(l ? 'Guardar' : 'Agregar')} icon={l ? Check : Plus} />}
     >
       <div className="form-grid">
         <div className="field span-2">
-          <span>{alts.length ? 'Direcciones' : 'Enlace'}</span>
+          <span>{t(alts.length ? 'Direcciones' : 'Enlace')}</span>
           <div className="addr-row">
             {alts.length > 0 && (
-              <span className="addr-radio on" title="Principal: la que abre la tarjeta">
+              <span className="addr-radio on" title={t('Principal: la que abre la tarjeta')}>
                 <CircleDot size={18} />
               </span>
             )}
@@ -296,9 +302,9 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
                 onBlur={() => {
                   if (!title.trim() && isValidUrl(url)) setTitle(titleFromUrl(normalizeUrl(url)));
                 }}
-                placeholder="https://…"
+                placeholder={t('https://…')}
                 inputMode="url"
-                aria-label="Dirección principal"
+                aria-label={t('Dirección principal')}
                 autoFocus
               />
               {alts.length > 0 && isValidUrl(url) && <PlaceBadge place={placeOf(normalizeUrl(url))} />}
@@ -310,8 +316,8 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
               <button
                 type="button"
                 className="addr-radio"
-                aria-label="Usar como principal"
-                title="Usar como principal"
+                aria-label={t('Usar como principal')}
+                title={t('Usar como principal')}
                 disabled={!isValidUrl(a)}
                 onClick={() => makePrimary(i)}
               >
@@ -322,9 +328,9 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
                   className={`input${touched && a.trim() && !isValidUrl(a) ? ' invalid' : ''}`}
                   value={a}
                   onChange={(e) => setAlt(i, e.target.value)}
-                  placeholder="localhost:3000 o https://…"
+                  placeholder={t('localhost:3000 o https://…')}
                   inputMode="url"
-                  aria-label={`Otra dirección ${i + 1}`}
+                  aria-label={t('Otra dirección {n}', { n: i + 1 })}
                   autoFocus={!a}
                 />
                 {isValidUrl(a) && <PlaceBadge place={placeOf(normalizeUrl(a))} />}
@@ -332,21 +338,21 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
               <button
                 type="button"
                 className="icon-btn sm addr-slot"
-                aria-label="Quitar dirección"
+                aria-label={t('Quitar dirección')}
                 onClick={() => setAlts((xs) => xs.filter((_, j) => j !== i))}
               >
                 <X size={16} />
               </button>
             </div>
           ))}
-          {touched && (!urlOk || !altsOk) && <em>Escribe un enlace válido, por ejemplo whop.com o localhost:3000</em>}
+          {touched && (!urlOk || !altsOk) && <em>{t('Escribe un enlace válido, por ejemplo whop.com o localhost:3000')}</em>}
           <button type="button" className="btn sm add-addr" onClick={() => setAlts((xs) => [...xs, ''])}>
             <Plus size={15} />
-            Agregar otra dirección
+            {t('Agregar otra dirección')}
           </button>
         </div>
         <label className="field">
-          <span>Nombre</span>
+          <span>{t('Nombre')}</span>
           <input
             className={`input${touched && !title.trim() ? ' invalid' : ''}`}
             value={title}
@@ -355,26 +361,26 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
           />
         </label>
         <label className="field">
-          <span>Cuenta o usuario</span>
+          <span>{t('Cuenta o usuario')}</span>
           <input
             className="input"
             value={account}
             onChange={(e) => setAccount(e.target.value)}
-            placeholder="@usuario (opcional)"
+            placeholder={t('@usuario (opcional)')}
             maxLength={60}
           />
         </label>
         <div className="field">
-          <span>Cuenta creada con</span>
-          <Select label="Cuenta creada con" value={signupBy} onChange={setSignupBy} options={signupOptions} />
+          <span>{t('Cuenta creada con')}</span>
+          <Select label={t('Cuenta creada con')} value={signupBy} onChange={setSignupBy} options={signupOptions} />
         </div>
         <label className="field">
-          <span>{signupBy === 'phone' ? 'Teléfono' : 'Correo o usuario de registro'}</span>
+          <span>{t(signupBy === 'phone' ? 'Teléfono' : 'Correo o usuario de registro')}</span>
           <input
             className="input"
             value={signupId}
             onChange={(e) => setSignupId(e.target.value)}
-            placeholder={signupBy ? signupMethod(signupBy).placeholder : 'Elige primero con qué se creó'}
+            placeholder={t(signupBy ? signupMethod(signupBy).placeholder : 'Elige primero con qué se creó')}
             disabled={!signupBy}
             list="signup-ids"
             maxLength={120}
@@ -387,13 +393,13 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
           </datalist>
         </label>
         <div className="field">
-          <span>Sección</span>
-          <Select label="Sección" value={sectionId} onChange={setSectionId} options={sectionOptions} />
+          <span>{t('Sección')}</span>
+          <Select label={t('Sección')} value={sectionId} onChange={setSectionId} options={sectionOptions} />
         </div>
         <div className="field">
-          <span>Subcuenta de</span>
+          <span>{t('Subcuenta de')}</span>
           <Select
-            label="Subcuenta de"
+            label={t('Subcuenta de')}
             value={parentId}
             onChange={setParentId}
             options={parentOptions}
@@ -401,28 +407,28 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
           />
         </div>
         <label className="field span-2">
-          <span>Etiquetas</span>
+          <span>{t('Etiquetas')}</span>
           <input
             className="input"
             value={tags}
             onChange={(e) => setTags(e.target.value)}
-            placeholder="separadas por coma"
+            placeholder={t('separadas por coma')}
           />
         </label>
         <label className="field span-2">
-          <span>Descripción</span>
+          <span>{t('Descripción')}</span>
           <textarea
             className="input"
             rows={2}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Para qué la usas, condiciones, recordatorios. No guardes contraseñas."
+            placeholder={t('Para qué la usas, condiciones, recordatorios. No guardes contraseñas.')}
             maxLength={300}
           />
         </label>
         {incoming.length > 0 && (
           <div className="field span-2">
-            <span>Enlazadas desde otras apps</span>
+            <span>{t('Enlazadas desde otras apps')}</span>
             <ul className="rel-list">
               {incoming.map((r) => {
                 const item = data.links.find((x) => x.id === r.to);
@@ -443,19 +449,19 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
                     <button
                       type="button"
                       className="btn sm"
-                      title={`Abrir ${item.title} para cambiar este enlace`}
+                      title={t('Abrir {name} para cambiar este enlace', { name: item.title })}
                       onClick={() =>
                         ui.openDialog({ type: 'link', spaceId: item.spaceId, sectionId: item.sectionId, link: item })
                       }
                     >
                       <Pencil size={14} />
-                      Editar
+                      {t('Editar')}
                     </button>
                   </li>
                 );
               })}
             </ul>
-            <p className="field-hint">Estos enlaces los creó la otra app; se cambian o se quitan desde ella.</p>
+            <p className="field-hint">{t('Estos enlaces los creó la otra app; se cambian o se quitan desde ella.')}</p>
           </div>
         )}
         <LinkPanel
@@ -475,6 +481,7 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
 
 function MoveSectionDialog({ d, onClose }: { d: Of<'moveSection'>; onClose: () => void }) {
   const data = useData();
+  const t = useT();
   const ui = useUI();
   const router = useRouter();
   const others = data.spaces.filter((s) => s.id !== d.section.spaceId);
@@ -491,7 +498,7 @@ function MoveSectionDialog({ d, onClose }: { d: Of<'moveSection'>; onClose: () =
         </span>
       ),
     })),
-    { value: '__new', label: 'Nuevo espacio…', icon: <Plus size={17} /> },
+    { value: '__new', label: t('Nuevo espacio…'), icon: <Plus size={17} /> },
   ];
   const ok = target === '__new' ? newName.trim().length > 0 : !!target;
 
@@ -506,29 +513,29 @@ function MoveSectionDialog({ d, onClose }: { d: Of<'moveSection'>; onClose: () =
     }
     onClose();
     await data.moveSectionToSpace(d.section.id, spaceId);
-    ui.toast(`${d.section.name} se movió a ${spaceName}.`);
+    ui.toast(t('{section} se movió a {space}.', { section: d.section.name, space: spaceName }));
     router.push(`/spaces/${spaceId}?section=${d.section.id}`);
   };
 
   return (
     <Modal
-      title={`Mover "${d.section.name}"`}
+      title={t('Mover "{name}"', { name: d.section.name })}
       onClose={onClose}
       onSubmit={submit}
-      footer={<Footer onClose={onClose} label="Mover" disabled={!ok} icon={FolderInput} />}
+      footer={<Footer onClose={onClose} label={t('Mover')} disabled={!ok} icon={FolderInput} />}
     >
       <div className="field">
-        <span>Espacio de destino</span>
-        <Select label="Espacio de destino" value={target} onChange={setTarget} options={options} />
+        <span>{t('Espacio de destino')}</span>
+        <Select label={t('Espacio de destino')} value={target} onChange={setTarget} options={options} />
       </div>
       {target === '__new' && (
         <label className="field">
-          <span>Nombre del espacio nuevo</span>
+          <span>{t('Nombre del espacio nuevo')}</span>
           <input
             className="input"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="Finanzas, Herramientas…"
+            placeholder={t('Finanzas, Herramientas…')}
             maxLength={40}
             autoFocus
           />
@@ -536,10 +543,10 @@ function MoveSectionDialog({ d, onClose }: { d: Of<'moveSection'>; onClose: () =
       )}
       <p className="field-hint">
         {count === 0
-          ? 'La sección está vacía.'
+          ? t('La sección está vacía.')
           : count === 1
-            ? 'Se mueve con su acceso. Sus enlaces con otras apps se conservan.'
-            : `Se mueve con sus ${count} accesos. Sus enlaces con otras apps se conservan.`}
+            ? t('Se mueve con su acceso. Sus enlaces con otras apps se conservan.')
+            : t('Se mueve con sus {n} accesos. Sus enlaces con otras apps se conservan.', { n: count })}
       </p>
     </Modal>
   );
@@ -547,6 +554,7 @@ function MoveSectionDialog({ d, onClose }: { d: Of<'moveSection'>; onClose: () =
 
 function ImportDialog({ d, onClose }: { d: Of<'import'>; onClose: () => void }) {
   const data = useData();
+  const t = useT();
   const [text, setText] = useState('');
   const parsed = useMemo(
     () =>
@@ -575,30 +583,30 @@ function ImportDialog({ d, onClose }: { d: Of<'import'>; onClose: () => void }) 
   };
   return (
     <Modal
-      title="Importar enlaces"
+      title={t('Importar enlaces')}
       width={560}
       onClose={onClose}
       onSubmit={submit}
       footer={
         <Footer
           onClose={onClose}
-          label={good.length ? `Importar ${good.length}` : 'Importar'}
+          label={good.length ? t('Importar {n}', { n: good.length }) : t('Importar')}
           disabled={!good.length}
           icon={Download}
         />
       }
     >
       <label className="field">
-        <span>Un enlace por línea. Para ponerle nombre: Nombre | enlace</span>
+        <span>{t('Un enlace por línea. Para ponerle nombre: Nombre | enlace')}</span>
         <textarea
           className="input mono"
           rows={8}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={'whop.com\nMi TikTok | https://tiktok.com/@usuario'}
+          placeholder={t('whop.com\nMi TikTok | https://tiktok.com/@usuario')}
           autoFocus
         />
-        {bad > 0 && <em>{bad === 1 ? '1 línea no es un enlace válido y se omite.' : `${bad} líneas no son enlaces válidos y se omiten.`}</em>}
+        {bad > 0 && <em>{bad === 1 ? t('1 línea no es un enlace válido y se omite.') : t('{n} líneas no son enlaces válidos y se omiten.', { n: bad })}</em>}
       </label>
     </Modal>
   );

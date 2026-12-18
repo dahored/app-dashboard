@@ -1,3 +1,5 @@
+import { tr } from './tr';
+
 export function uid(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return crypto.randomUUID().replace(/-/g, '').slice(0, 20);
@@ -105,6 +107,7 @@ export function faviconOf(url: string): string {
   return `/api/icon?u=${encodeURIComponent(url)}`;
 }
 
+/** "3 accesos" en el idioma actual: las dos formas se traducen con el diccionario. */
 export function plural(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
+  return `${n} ${tr(n === 1 ? one : many)}`;
 }

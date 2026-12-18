@@ -11,7 +11,9 @@ export type QrStyle = {
   /** Segundo color: si existe, los puntos llevan degradado. */
   color2: string | null;
   bg: 'white' | 'transparent';
-  logo: 'none' | 'site' | 'cubby';
+  logo: 'none' | 'site' | 'cubby' | 'custom';
+  /** Logo subido por ti (PNG pequeno en data URL), cuando logo = 'custom'. */
+  logoData?: string | null;
 };
 
 export type ShortLink = {
@@ -79,11 +81,12 @@ const LOCAL_KEY = 'app-dashboard:short';
  * de redireccion pueda leer los publicos sin iniciar sesion.
  */
 export function ShortProvider({ children }: { children: React.ReactNode }) {
-  const { config, user, shortBase } = useAuth();
+  const { config, user, shortBase, canShorten } = useAuth();
   const [items, setItems] = useState<ShortLink[]>([]);
   const [ready, setReady] = useState(false);
   const api = useRef<Omit<ShortData, 'ready' | 'items' | 'base'> | null>(null);
-  const uid = user?.uid ?? null;
+  // Solo los administradores de enlaces cargan la lista; los demas no la ven.
+  const uid = canShorten ? (user?.uid ?? null) : null;
 
   useEffect(() => {
     if (!uid) return;

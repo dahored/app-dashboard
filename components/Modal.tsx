@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
+import { useT } from '@/lib/i18n';
 
 export function Modal({
   title,
@@ -19,6 +20,7 @@ export function Modal({
   width?: number;
 }) {
   const panel = useRef<HTMLFormElement>(null);
+  const t = useT();
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -70,7 +72,7 @@ export function Modal({
       >
         <header className="modal-head">
           <h2>{title}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('Cerrar')}>
             <X size={18} />
           </button>
         </header>

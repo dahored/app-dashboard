@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { useData } from '@/lib/data';
 import type { LinkItem, Section, Space } from '@/lib/types';
 import { plural } from '@/lib/util';
+import { tr } from '@/lib/tr';
 import { useUI } from './ui';
 
 /** Acciones compartidas: abrir varios accesos y borrar con confirmacion. */
@@ -31,7 +32,7 @@ export function useActions() {
       }
       if (opened.length) data.touchLinks(opened);
       if (blocked.length) ui.showBlocked(blocked);
-      else if (items.length > 1) ui.toast(`Se abrieron ${items.length} pestañas.`);
+      else if (items.length > 1) ui.toast(tr('Se abrieron {n} pestañas.', { n: items.length }));
     },
     [data, ui],
   );
@@ -41,12 +42,12 @@ export function useActions() {
       const nSec = data.sections.filter((x) => x.spaceId === s.id).length;
       const nLinks = data.links.filter((x) => x.spaceId === s.id).length;
       const ok = await ui.confirm({
-        title: `Borrar "${s.name}"`,
+        title: tr('Borrar "{name}"', { name: s.name }),
         body:
           nSec || nLinks
-            ? `Se borra el espacio con ${plural(nSec, 'sección', 'secciones')} y ${plural(nLinks, 'acceso', 'accesos')}. No se puede deshacer.`
-            : 'El espacio está vacío. No se puede deshacer.',
-        action: 'Borrar espacio',
+            ? tr('Se borra el espacio con {sections} y {links}. No se puede deshacer.', { sections: plural(nSec, 'sección', 'secciones'), links: plural(nLinks, 'acceso', 'accesos') })
+            : tr('El espacio está vacío. No se puede deshacer.'),
+        action: tr('Borrar espacio'),
       });
       if (ok) await data.deleteSpace(s.id);
       return ok;
@@ -58,11 +59,11 @@ export function useActions() {
     async (s: Section) => {
       const n = data.links.filter((x) => x.sectionId === s.id).length;
       const ok = await ui.confirm({
-        title: `Borrar "${s.name}"`,
+        title: tr('Borrar "{name}"', { name: s.name }),
         body: n
-          ? `Se borra la sección con ${plural(n, 'acceso', 'accesos')}. No se puede deshacer.`
-          : 'La sección está vacía. No se puede deshacer.',
-        action: 'Borrar sección',
+          ? tr('Se borra la sección con {links}. No se puede deshacer.', { links: plural(n, 'acceso', 'accesos') })
+          : tr('La sección está vacía. No se puede deshacer.'),
+        action: tr('Borrar sección'),
       });
       if (ok) await data.deleteSection(s.id);
     },
@@ -73,11 +74,11 @@ export function useActions() {
     async (l: LinkItem) => {
       const n = data.links.filter((x) => x.parentId === l.id).length;
       const ok = await ui.confirm({
-        title: `Borrar "${l.title}"`,
+        title: tr('Borrar "{name}"', { name: l.title }),
         body: n
-          ? `También se ${n === 1 ? 'borra' : 'borran'} ${plural(n, 'subcuenta', 'subcuentas')}. No se puede deshacer.`
-          : 'Se borra este acceso. No se puede deshacer.',
-        action: 'Borrar acceso',
+          ? tr(n === 1 ? 'También se borra {subs}. No se puede deshacer.' : 'También se borran {subs}. No se puede deshacer.', { subs: plural(n, 'subcuenta', 'subcuentas') })
+          : tr('Se borra este acceso. No se puede deshacer.'),
+        action: tr('Borrar acceso'),
       });
       if (ok) await data.deleteLink(l.id);
     },

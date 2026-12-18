@@ -1,11 +1,12 @@
 'use client';
 
-import { ExternalLink, Plus, ShieldCheck, Wallet } from 'lucide-react';
+import { ExternalLink, Languages, Plus, ShieldCheck, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { Spinner } from './Loading';
 import { Favicon } from './Favicon';
 import { Logo } from './Logo';
+import { useLang, useT } from '@/lib/i18n';
 
 const PREVIEW = [
   { title: 'Plataformas', items: [['Vyro', 'vyro.com'], ['Clipeamos', 'clipeamos.com']] },
@@ -14,7 +15,9 @@ const PREVIEW = [
 ];
 
 export function Login() {
-  const { signIn, error } = useAuth();
+  const { signIn, error, openSignup } = useAuth();
+  const t = useT();
+  const { lang, setLang } = useLang();
   const [pending, setPending] = useState(false);
   const start = async () => {
     setPending(true);
@@ -26,22 +29,31 @@ export function Login() {
   };
   return (
     <main className="login">
+      <button
+        type="button"
+        className="btn sm login-lang"
+        onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
+        aria-label={t('Cambiar idioma a inglés')}
+      >
+        <Languages size={15} />
+        {lang === 'es' ? 'English' : 'Español'}
+      </button>
       <section className="login-main">
         <div className="login-box">
           <div className="brand lg">
             <Logo size={30} />
             Cubby
           </div>
-          <h1>Todas tus pestañas, en orden.</h1>
-          <p>Tus plataformas, cuentas y pagos agrupados por espacio. Un clic abre lo que necesitas.</p>
+          <h1>{t('Todas tus pestañas, en orden.')}</h1>
+          <p>{t('Tus plataformas, cuentas y pagos agrupados por espacio. Un clic abre lo que necesitas.')}</p>
           <button type="button" className="btn provider" onClick={start} disabled={pending} aria-busy={pending}>
             {pending ? <Spinner size={18} /> : <Favicon url="https://google.com" title="G" size={20} />}
-            {pending ? 'Conectando con Google…' : 'Continuar con Google'}
+            {t(pending ? 'Conectando con Google…' : 'Continuar con Google')}
           </button>
           {error && <p className="login-error">{error}</p>}
           <p className="login-note">
             <ShieldCheck size={16} />
-            Solo entran las cuentas autorizadas.
+            {t(openSignup ? 'Cada cuenta ve solo sus propios espacios.' : 'Solo entran las cuentas autorizadas.')}
           </p>
         </div>
       </section>
@@ -53,16 +65,16 @@ export function Login() {
             <span className="preview-title">Clipping</span>
             <span className="btn sm">
               <ExternalLink size={14} />
-              Abrir todo
+              {t('Abrir todo')}
             </span>
             <span className="btn sm primary">
               <Plus size={14} />
-              Sección
+              {t('Sección')}
             </span>
           </div>
           {PREVIEW.map((sec) => (
             <div className="preview-section" key={sec.title}>
-              <h2>{sec.title}</h2>
+              <h2>{t(sec.title)}</h2>
               <div className="preview-grid">
                 {sec.items.map(([title, host]) => (
                   <div className="card" key={host}>

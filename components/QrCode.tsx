@@ -23,7 +23,14 @@ function loadLogo(src: string): Promise<string | null> {
 }
 
 async function buildOptions(data: string, style: QrStyle, size: number, target: string): Promise<Options> {
-  const src = style.logo === 'site' && target ? faviconOf(target) : style.logo === 'cubby' ? '/cubby-logo.svg' : null;
+  const src =
+    style.logo === 'site' && target
+      ? faviconOf(target)
+      : style.logo === 'cubby'
+        ? '/cubby-logo.svg'
+        : style.logo === 'custom' && style.logoData
+          ? style.logoData
+          : null;
   const image = src ? await loadLogo(src) : null;
   const fill = style.color2
     ? {
@@ -101,10 +108,35 @@ export function QrView({
   );
 }
 
-/** Descarga el QR en alta calidad: PNG de 1200 px o SVG. */
-export async function downloadQr(data: string, style: QrStyle, target: string, name: string, ext: 'png' | 'svg') {
+export type QrFormat = 'png' | 'png-clear' | 'svg';
+
+/** Descarga el QR en alta calidad: PNG de 1200 px (con fondo o transparente) o SVG. */
+export async function downloadQr(data: string, style: QrStyle, target: string, name: string, format: QrFormat) {
   const { default: QRCodeStyling } = await import('qr-code-styling');
-  const opts = await buildOptions(data, style, 1200, target);
-  const qr = new QRCodeStyling({ ...opts, type: ext === 'svg' ? 'svg' : 'canvas' });
-  await qr.download({ name, extension: ext });
+  const opts = await buildOptions(data, format === 'png-clear' ? { ...style, bg: 'transparent' } : style, 1200, target);
+  const qr = new QRCodeStyling({ ...opts, type: format === 'svg' ? 'svg' : 'canvas' });
+  await qr.download({ name: format === 'png-clear' ? `${name}-transparente` : name, extension: format === 'svg' ? 'svg' : 'png' });
+}
+
+/** Reduce una imagen subida a un PNG de 256 px para guardarla como logo del QR. */
+export function readLogo(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 256;
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k));
+      c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/png'));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('bad image'));
+    };
+    img.src = url;
+  });
 }

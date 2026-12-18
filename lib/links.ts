@@ -1,5 +1,6 @@
 import { Briefcase, Link2, Share2, UserRound, Wallet, Wrench, type LucideIcon } from 'lucide-react';
 import type { LinkItem, RelKind, Relation } from './types';
+import { tr } from './tr';
 
 /** Tipos de enlace entre apps. `section` sugiere en que seccion buscar al elegir el tipo. */
 export const REL_KINDS: { id: RelKind; label: string; icon: LucideIcon; hint: string; section: RegExp }[] = [
@@ -8,21 +9,21 @@ export const REL_KINDS: { id: RelKind; label: string; icon: LucideIcon; hint: st
     label: 'Pagos',
     icon: Wallet,
     hint: 'Dónde recibes el dinero: Clipea en Whop, ElevenLabs en Strike.',
-    section: /pago|cobro|banco|finan|billetera|wallet/,
+    section: /pago|cobro|banco|finan|billetera|wallet|payment|payout|bank/,
   },
   {
     id: 'redes',
     label: 'Redes',
     icon: Share2,
     hint: 'Dónde publicas: una plataforma de clipping con tu TikTok o YouTube.',
-    section: /red|social|cuenta|canal/,
+    section: /red|social|cuenta|canal|network|channel|account/,
   },
   {
     id: 'cuenta',
     label: 'Inicio de sesión',
     icon: UserRound,
     hint: 'Con qué cuenta entras: Google, Discord, tu correo.',
-    section: /cuenta|correo|login|acceso/,
+    section: /cuenta|correo|login|acceso|account|email|sign/,
   },
   {
     id: 'herramienta',
@@ -36,7 +37,7 @@ export const REL_KINDS: { id: RelKind; label: string; icon: LucideIcon; hint: st
     label: 'Campañas',
     icon: Briefcase,
     hint: 'Para quién trabajas o qué campaña sigues.',
-    section: /campa|cliente|trabajo|plataforma/,
+    section: /campa|cliente|trabajo|plataforma|campaign|client|work|platform/,
   },
   { id: 'otro', label: 'Otro', icon: Link2, hint: 'Cualquier otra relación.', section: /$^/ },
 ];
@@ -95,7 +96,7 @@ export function suggestSection(
   return best?.s.id ?? null;
 }
 
-const PAY = /pago|cobro|banco|finan|billetera|wallet|payment/;
+const PAY = /pago|cobro|banco|finan|billetera|wallet|payment|payout|bank/;
 
 /**
  * Texto del enlace visto desde `self`. En pagos importa la direccion: la app de pagos
@@ -107,12 +108,12 @@ export function relationLabel(
   selfSectionName: string,
   otherSectionName: string,
 ): string {
-  if (r.kind !== 'pagos') return kindOf(r.kind).label;
+  if (r.kind !== 'pagos') return tr(kindOf(r.kind).label);
   const selfPay = PAY.test(norm(selfSectionName));
   const otherPay = PAY.test(norm(otherSectionName));
-  if (otherPay && !selfPay) return 'Cobras en';
-  if (selfPay && !otherPay) return 'Pagos de';
-  return r.dir === 'in' ? 'Pagos de' : 'Cobras en';
+  if (otherPay && !selfPay) return tr('Cobras en');
+  if (selfPay && !otherPay) return tr('Pagos de');
+  return tr(r.dir === 'in' ? 'Pagos de' : 'Cobras en');
 }
 
 export const isPaymentSection = (name: string) => PAY.test(norm(name));

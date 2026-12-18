@@ -10,14 +10,17 @@ import { useAuth } from '@/lib/auth';
 import { useData } from '@/lib/data';
 import { SpaceIcon } from '@/lib/icons';
 import { plural } from '@/lib/util';
+import { useLang, useT } from '@/lib/i18n';
 
 export default function HomePage() {
   const data = useData();
   const ui = useUI();
+  const t = useT();
+  const { lang } = useLang();
   const { user, config } = useAuth();
   const { openAll } = useActions();
   const firstName = config ? user?.name.split(' ')[0] : null;
-  const today = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  const today = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   const spaceName = (id: string) => data.spaces.find((s) => s.id === id)?.name ?? '';
   const favorites = data.links.filter((l) => l.favorite);
   const recent = data.links
@@ -44,30 +47,30 @@ export default function HomePage() {
       <div className="empty-page">
         <div className="empty-card">
           <Logo size={36} />
-          <h1>Empieza por crear un espacio</h1>
-          <p>Organiza tus pestañas en tres niveles. Todo lo creas, renombras y ordenas tú.</p>
+          <h1>{t('Empieza por crear un espacio')}</h1>
+          <p>{t('Organiza tus pestañas en tres niveles. Todo lo creas, renombras y ordenas tú.')}</p>
           <div className="empty-steps">
             <div className="empty-step" style={{ ['--c' as string]: '#f5437f' }}>
-              <b>1. Espacio</b>
+              <b>{t('1. Espacio')}</b>
               <span>Clipping, Streaming…</span>
             </div>
             <div className="empty-step" style={{ ['--c' as string]: '#7c5cf6' }}>
-              <b>2. Secciones</b>
-              <span>Plataformas, Pagos, Cuentas</span>
+              <b>{t('2. Secciones')}</b>
+              <span>{t('Plataformas, Pagos, Cuentas')}</span>
             </div>
             <div className="empty-step" style={{ ['--c' as string]: '#3b82f6' }}>
-              <b>3. Accesos</b>
-              <span>Tus enlaces y cuentas</span>
+              <b>{t('3. Accesos')}</b>
+              <span>{t('Tus enlaces y cuentas')}</span>
             </div>
           </div>
           <div className="row">
             <button type="button" className="btn primary" onClick={() => ui.openDialog({ type: 'space' })}>
               <Plus size={16} />
-              Nuevo espacio
+              {t('Nuevo espacio')}
             </button>
             <button type="button" className="btn" onClick={() => data.seedTemplate()}>
               <LayoutTemplate size={16} />
-              Usar estructura sugerida
+              {t('Usar estructura sugerida')}
             </button>
           </div>
         </div>
@@ -80,14 +83,14 @@ export default function HomePage() {
       <header className="page-head">
         <div className="page-title">
           <div className="hello">
-            <h1>{firstName ? `Hola, ${firstName}` : 'Inicio'}</h1>
+            <h1>{firstName ? t('Hola, {name}', { name: firstName }) : t('Inicio')}</h1>
             <span className="meta">{today.charAt(0).toUpperCase() + today.slice(1)}</span>
           </div>
         </div>
         <div className="row">
           <button type="button" className="btn primary" onClick={() => ui.openDialog({ type: 'space' })}>
             <Plus size={16} />
-            Nuevo espacio
+            {t('Nuevo espacio')}
           </button>
         </div>
       </header>
@@ -96,7 +99,7 @@ export default function HomePage() {
         {stats.map((st) => (
           <div className="stat" key={st.label} style={{ ['--c' as string]: st.color }}>
             <span className="stat-text">
-              <span className="stat-label">{st.label}</span>
+              <span className="stat-label">{t(st.label)}</span>
               <span className="stat-value">{st.value}</span>
             </span>
             <st.icon size={26} />
@@ -109,13 +112,13 @@ export default function HomePage() {
           <div className="block-head">
             <h2>
               <Star size={18} />
-              Favoritos
+              {t('Favoritos')}
             </h2>
             <span className="meta">{favorites.length}</span>
             <span className="grow" />
             <button type="button" className="btn sm" onClick={() => openAll(favorites)}>
               <ExternalLink size={15} />
-              Abrir todo
+              {t('Abrir todo')}
             </button>
           </div>
           <div className="grid">
@@ -137,7 +140,7 @@ export default function HomePage() {
           <div className="block-head">
             <h2>
               <Zap size={18} />
-              Recientes
+              {t('Recientes')}
             </h2>
           </div>
           <div className="grid">
@@ -158,7 +161,7 @@ export default function HomePage() {
         <div className="block-head">
           <h2>
             <Layers size={18} />
-            Espacios
+            {t('Espacios')}
           </h2>
           <span className="meta">{data.spaces.length}</span>
         </div>
@@ -183,8 +186,8 @@ export default function HomePage() {
                   <button
                     type="button"
                     className="icon-btn sm"
-                    aria-label={`Abrir todo ${s.name}`}
-                    title="Abrir todo"
+                    aria-label={t('Abrir todo {name}', { name: s.name })}
+                    title={t('Abrir todo')}
                     disabled={!links.length}
                     onClick={() => openAll(links)}
                   >

@@ -13,10 +13,12 @@ import { useData } from '@/lib/data';
 import { sectionIcon, SpaceIcon } from '@/lib/icons';
 import type { Section } from '@/lib/types';
 import { plural } from '@/lib/util';
+import { useT } from '@/lib/i18n';
 
 function SectionBlock({ section, index, total }: { section: Section; index: number; total: number }) {
   const data = useData();
   const ui = useUI();
+  const t = useT();
   const { openAll, removeSection } = useActions();
   const [expanded, setExpanded] = useState<string | null>(null);
   const all = data.links.filter((l) => l.sectionId === section.id);
@@ -38,39 +40,39 @@ function SectionBlock({ section, index, total }: { section: Section; index: numb
         <span className="grow" />
         <button type="button" className="btn sm" disabled={!all.length} onClick={() => openAll(all)}>
           <ExternalLink size={15} />
-          Abrir todo
+          {t('Abrir todo')}
         </button>
         <button type="button" className="btn sm" onClick={() => add()}>
           <Plus size={15} />
-          Acceso
+          {t('Acceso')}
         </button>
         <Menu
-          label={`Opciones de ${section.name}`}
+          label={t('Opciones de {name}', { name: section.name })}
           small
           items={[
             {
-              label: 'Importar enlaces',
+              label: t('Importar enlaces'),
               icon: ListPlus,
               onSelect: () => ui.openDialog({ type: 'import', spaceId: section.spaceId, sectionId: section.id }),
             },
             {
-              label: 'Editar',
+              label: t('Editar'),
               icon: Pencil,
               onSelect: () => ui.openDialog({ type: 'section', spaceId: section.spaceId, section }),
             },
             {
-              label: 'Mover a otro espacio',
+              label: t('Mover a otro espacio'),
               icon: FolderInput,
               onSelect: () => ui.openDialog({ type: 'moveSection', section }),
             },
-            { label: 'Subir', icon: ArrowUp, disabled: index === 0, onSelect: () => data.moveSection(section.id, -1) },
+            { label: t('Subir'), icon: ArrowUp, disabled: index === 0, onSelect: () => data.moveSection(section.id, -1) },
             {
-              label: 'Bajar',
+              label: t('Bajar'),
               icon: ArrowDown,
               disabled: index === total - 1,
               onSelect: () => data.moveSection(section.id, 1),
             },
-            { label: 'Borrar', icon: Trash2, danger: true, onSelect: () => removeSection(section) },
+            { label: t('Borrar'), icon: Trash2, danger: true, onSelect: () => removeSection(section) },
           ]}
         />
       </div>
@@ -78,7 +80,7 @@ function SectionBlock({ section, index, total }: { section: Section; index: numb
       {top.length === 0 ? (
         <button type="button" className="empty-row" onClick={() => add()}>
           <Plus size={17} />
-          Agregar el primer acceso
+          {t('Agregar el primer acceso')}
         </button>
       ) : (
         <SortableList id={`links-${section.id}`} layout="grid" ids={top.map((l) => l.id)} onReorder={data.reorderLinks}>
@@ -101,17 +103,17 @@ function SectionBlock({ section, index, total }: { section: Section; index: numb
           <div className="block-head">
             <h3>
               <CornerDownRight size={16} />
-              Subcuentas de {parent.title}
+              {t('Subcuentas de {name}', { name: parent.title })}
             </h3>
             <span className="meta">{children.length}</span>
             <span className="grow" />
             <button type="button" className="btn sm" onClick={() => openAll(children)}>
               <ExternalLink size={15} />
-              Abrir todo
+              {t('Abrir todo')}
             </button>
             <button type="button" className="btn sm" onClick={() => add(parent.id)}>
               <Plus size={15} />
-              Subcuenta
+              {t('Subcuenta')}
             </button>
           </div>
           <SortableList
@@ -138,6 +140,7 @@ export default function SpacePage() {
   const router = useRouter();
   const data = useData();
   const ui = useUI();
+  const t = useT();
   const { openAll, removeSpace } = useActions();
   const space = data.spaces.find((s) => s.id === id);
 
@@ -145,12 +148,12 @@ export default function SpacePage() {
     return (
       <div className="empty-page">
         <div className="empty-card">
-          <h1>Este espacio no existe</h1>
-          <p>Puede que lo hayas borrado desde otro dispositivo.</p>
+          <h1>{t('Este espacio no existe')}</h1>
+          <p>{t('Puede que lo hayas borrado desde otro dispositivo.')}</p>
           <div className="row">
             <Link className="btn primary" href="/">
               <Home size={16} />
-              Ir a Inicio
+              {t('Ir a Inicio')}
             </Link>
           </div>
         </div>
@@ -176,7 +179,7 @@ export default function SpacePage() {
         <div className="row">
           <button type="button" className="btn" disabled={!scope.length} onClick={() => openAll(scope)}>
             <ExternalLink size={16} />
-            Abrir todo
+            {t('Abrir todo')}
           </button>
           <button
             type="button"
@@ -184,14 +187,14 @@ export default function SpacePage() {
             onClick={() => ui.openDialog({ type: 'section', spaceId: space.id })}
           >
             <Plus size={16} />
-            Nueva sección
+            {t('Nueva sección')}
           </button>
           <Menu
-            label={`Opciones de ${space.name}`}
+            label={t('Opciones de {name}', { name: space.name })}
             items={[
-              { label: 'Editar espacio', icon: Pencil, onSelect: () => ui.openDialog({ type: 'space', space }) },
+              { label: t('Editar espacio'), icon: Pencil, onSelect: () => ui.openDialog({ type: 'space', space }) },
               {
-                label: 'Borrar espacio',
+                label: t('Borrar espacio'),
                 icon: Trash2,
                 danger: true,
                 onSelect: async () => {
@@ -210,7 +213,7 @@ export default function SpacePage() {
           onClick={() => ui.openDialog({ type: 'section', spaceId: space.id })}
         >
           <Plus size={17} />
-          Crear la primera sección, por ejemplo Plataformas, Pagos o Cuentas
+          {t('Crear la primera sección, por ejemplo Plataformas, Pagos o Cuentas')}
         </button>
       ) : (
         shown.map((s) => (

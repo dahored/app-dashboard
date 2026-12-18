@@ -2610,6 +2610,103 @@ select.input {
   width: 100%;
 }
 
+.qr-actions .wide {
+  grid-column: 1 / -1;
+}
+
+/* Color libre: circulo arcoiris con el selector del sistema escondido dentro. */
+.swatch.custom {
+  position: relative;
+  cursor: pointer;
+  background: conic-gradient(#ef4444, #f59e0b, #22c55e, #06b6d4, #6366f1, #d946ef, #ef4444);
+}
+
+.swatch.custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.color-extra {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 32px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+}
+
+.color-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px 0 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.color-input input {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.color-input input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-input input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+.field-hint.warn {
+  color: #b45309;
+}
+
+label.pill {
+  cursor: pointer;
+}
+
+.pill-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .field-hint.center {
   text-align: center;
 }
@@ -2868,4 +2965,22 @@ select.input {
   .login-box h1 {
     font-size: 34px;
   }
+}
+
+/* Cambio de idioma */
+.lang-btn {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.login {
+  position: relative;
+}
+
+.login-lang {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  z-index: 2;
 }

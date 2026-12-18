@@ -2,11 +2,13 @@
 
 import { usePathname } from 'next/navigation';
 import { Logo } from './Logo';
+import { useT } from '@/lib/i18n';
 
 /** Pantalla de arranque mientras se verifica la sesion. */
 export function Splash() {
+  const t = useT();
   return (
-    <main className="splash" role="status" aria-label="Cargando Cubby">
+    <main className="splash" role="status" aria-label={t('Cargando Cubby')}>
       <div className="splash-mark">
         <Logo size={56} animated />
         <span className="splash-name">Cubby</span>
@@ -61,8 +63,9 @@ function BlockSkeleton({ cards, body }: { cards: number; body?: boolean }) {
 /** Esqueleto de la pagina mientras llegan los datos de Firebase. */
 export function PageSkeleton() {
   const home = usePathname() === '/';
+  const t = useT();
   return (
-    <div className="page-skeleton" role="status" aria-label="Cargando tus espacios">
+    <div className="page-skeleton" role="status" aria-label={t('Cargando tus espacios')}>
       <header className="page-head">
         <div className="page-title">
           <span className="sk sk-h1" />

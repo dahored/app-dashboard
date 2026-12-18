@@ -1,31 +1,37 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cambia el correo por el tuyo para que nadie mas pueda guardar datos.
-    function isOwner(uid) {
+    function isUser(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Quien puede crear enlaces cortos y QR. Cambia el correo por el tuyo.
+    function isLinkAdmin() {
       return request.auth != null
-        && request.auth.uid == uid
+        && request.auth.token.email_verified == true
         && request.auth.token.email in ['TU_CORREO@gmail.com'];
     }
 
-    // Espacios, secciones y accesos: cada usuario solo lee y escribe lo suyo.
+    // Espacios, secciones y accesos: cualquiera con su cuenta de Google, y cada uno solo lo suyo.
     match /users/{uid}/{document=**} {
-      allow read, write: if isOwner(uid);
+      allow read, write: if isUser(uid);
     }
 
-    // Enlaces cortos: go.tudominio.com/{code}.
-    // Cualquiera puede leer uno publico (asi redirige el servicio de go/);
-    // los privados y la lista completa solo los ve su dueno.
+    // Enlaces cortos: tudominio.com/{code}.
+    // Cualquiera puede leer uno publico (asi redirige el servicio);
+    // crearlos, verlos en lista o cambiarlos es solo para los administradores de enlaces.
     match /short/{code} {
       allow get: if resource == null
         || resource.data.public == true
-        || isOwner(resource.data.uid);
-      allow list: if isOwner(resource.data.uid);
-      allow create: if isOwner(request.resource.data.uid)
+        || (isLinkAdmin() && resource.data.uid == request.auth.uid);
+      allow list: if isLinkAdmin() && resource.data.uid == request.auth.uid;
+      allow create: if isLinkAdmin()
+        && request.resource.data.uid == request.auth.uid
         && code.matches('^[a-zA-Z0-9_-]{2,40}$');
-      allow delete: if isOwner(resource.data.uid);
+      allow delete: if isLinkAdmin() && resource.data.uid == request.auth.uid;
       // El dueno cambia lo que quiera menos el dueno; el servicio solo puede sumar 1 visita.
-      allow update: if (isOwner(resource.data.uid) && request.resource.data.uid == resource.data.uid)
+      allow update: if (isLinkAdmin() && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid)
         || (resource.data.public == true
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clicks', 'lastClickAt'])
           && request.resource.data.clicks == resource.data.clicks + 1);

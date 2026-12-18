@@ -15,12 +15,15 @@ import {
   QrCode,
   Shuffle,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import { Favicon } from '@/components/Favicon';
 import { Menu } from '@/components/Menu';
 import { Modal } from '@/components/Modal';
-import { downloadQr, QrView } from '@/components/QrCode';
+import { downloadQr, QrView, readLogo } from '@/components/QrCode';
 import { useUI } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
+import { useT } from '@/lib/i18n';
 import {
   codeProblem,
   DEFAULT_QR,
@@ -68,6 +71,16 @@ const COLORS: { color: string; color2: string | null; name: string }[] = [
   { color: '#c2410c', color2: '#be185d', name: 'Naranja a fucsia' },
 ];
 
+/** Luminancia relativa (0 negro, 1 blanco), para avisar si el QR quedara muy claro. */
+function luminance(hex: string): number {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+}
+
 function Choice<T extends string>({
   label,
   options,
@@ -79,10 +92,11 @@ function Choice<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
+  const t = useT();
   return (
     <div className="field">
-      <span>{label}</span>
-      <div className="pills" role="radiogroup" aria-label={label}>
+      <span>{t(label)}</span>
+      <div className="pills" role="radiogroup" aria-label={t(label)}>
         {options.map((o) => (
           <button
             key={o.value}
@@ -92,7 +106,7 @@ function Choice<T extends string>({
             className={`pill sm${o.value === value ? ' on' : ''}`}
             onClick={() => onChange(o.value)}
           >
-            {o.label}
+            {t(o.label)}
           </button>
         ))}
       </div>
@@ -104,6 +118,7 @@ function Choice<T extends string>({
 
 function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () => void }) {
   const short = useShort();
+  const t = useT();
   const ui = useUI();
   const [target, setTarget] = useState(item?.target ?? '');
   const [title, setTitle] = useState(item?.title ?? '');
@@ -120,6 +135,8 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
   const url = shortUrl(short.base, code);
   const normTarget = targetOk ? normalizeUrl(target) : '';
   const set = (patch: Partial<QrStyle>) => setQr((q) => ({ ...q, ...patch }));
+  const customColor = !COLORS.some((c) => c.color === qr.color && c.color2 === qr.color2);
+  const tooLight = [qr.color, qr.color2].some((c) => c && luminance(c) > 0.55);
 
   const submit = async () => {
     setTouched(true);
@@ -134,7 +151,7 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
     if (item) {
       await short.update(item.code, fields);
       onClose();
-      ui.toast(item.target !== normTarget ? 'Destino actualizado. El QR sigue siendo el mismo.' : 'Enlace guardado');
+      ui.toast(t(item.target !== normTarget ? 'Destino actualizado. El QR sigue siendo el mismo.' : 'Enlace guardado'));
       return;
     }
     const err = await short.create({ ...fields, code });
@@ -144,23 +161,23 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
       return;
     }
     onClose();
-    ui.toast('Enlace creado');
+    ui.toast(t('Enlace creado'));
   };
 
   return (
     <Modal
-      title={item ? 'Editar enlace' : 'Nuevo enlace'}
+      title={t(item ? 'Editar enlace' : 'Nuevo enlace')}
       width={860}
       onClose={onClose}
       onSubmit={submit}
       footer={
         <>
           <button type="button" className="btn" onClick={onClose}>
-            Cancelar
+            {t('Cancelar')}
           </button>
           <button type="submit" className="btn primary" disabled={saving}>
             {item ? <Check size={16} /> : <Plus size={16} />}
-            {item ? 'Guardar' : 'Crear enlace'}
+            {t(item ? 'Guardar' : 'Crear enlace')}
           </button>
         </>
       }
@@ -168,32 +185,32 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
       <div className="qr-editor">
         <div className="qr-form">
           <label className="field">
-            <span>Destino</span>
+            <span>{t('Destino')}</span>
             <input
               className={`input${touched && !targetOk ? ' invalid' : ''}`}
               value={target}
               onChange={(e) => setTarget(e.target.value)}
-              placeholder="https://… a donde lleva el enlace"
+              placeholder={t('https://… a donde lleva el enlace')}
               inputMode="url"
               autoFocus={!item}
               autoComplete="off"
               data-1p-ignore
             />
             {touched && !targetOk ? (
-              <em>Escribe un enlace válido, por ejemplo myappcube.com/promo</em>
+              <em>{t('Escribe un enlace válido, por ejemplo myappcube.com/promo')}</em>
             ) : item ? (
-              <small className="field-hint">Puedes cambiarlo cuando quieras: el enlace corto y el QR no cambian.</small>
+              <small className="field-hint">{t('Puedes cambiarlo cuando quieras: el enlace corto y el QR no cambian.')}</small>
             ) : null}
           </label>
 
           <label className="field">
-            <span>Nombre</span>
+            <span>{t('Nombre')}</span>
             <input
               className="input"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               // Si lo dejas vacio se usa el nombre del sitio.
-              placeholder={normTarget ? titleFromUrl(normTarget) : 'Promo de diciembre'}
+              placeholder={normTarget ? titleFromUrl(normTarget) : t('Promo de diciembre')}
               maxLength={60}
               autoComplete="off"
               data-1p-ignore
@@ -201,7 +218,7 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
           </label>
 
           <div className="field">
-            <span>Enlace corto</span>
+            <span>{t('Enlace corto')}</span>
             <div className={`code-input${item ? ' locked' : ''}${touched && codeError ? ' invalid' : ''}`}>
               <span className="code-prefix">{short.base.replace(/^https?:\/\//, '')}/</span>
               <input
@@ -211,7 +228,7 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
                   setError(null);
                 }}
                 readOnly={!!item}
-                aria-label="Código del enlace corto"
+                aria-label={t('Código del enlace corto')}
                 maxLength={40}
                 autoComplete="off"
                 spellCheck={false}
@@ -223,8 +240,8 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
                 <button
                   type="button"
                   className="icon-btn sm"
-                  aria-label="Otro código al azar"
-                  title="Otro código al azar"
+                  aria-label={t('Otro código al azar')}
+                  title={t('Otro código al azar')}
                   onClick={() => {
                     setCode(randomCode());
                     setError(null);
@@ -235,17 +252,17 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
               )}
             </div>
             {(touched && codeError) || error ? (
-              <em>{error ?? codeError}</em>
+              <em>{t(error ?? codeError ?? '')}</em>
             ) : (
               <small className="field-hint">
-                {item ? 'El código no cambia, así tus QR impresos siguen funcionando.' : 'Elígelo bien: después no se puede cambiar.'}
+                {t(item ? 'El código no cambia, así tus QR impresos siguen funcionando.' : 'Elígelo bien: después no se puede cambiar.')}
               </small>
             )}
           </div>
 
           <div className="field">
-            <span>Visibilidad</span>
-            <div className="pills" role="radiogroup" aria-label="Visibilidad">
+            <span>{t('Visibilidad')}</span>
+            <div className="pills" role="radiogroup" aria-label={t('Visibilidad')}>
               <button
                 type="button"
                 role="radio"
@@ -254,7 +271,7 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
                 onClick={() => setPublic(true)}
               >
                 <Eye size={15} />
-                Público
+                {t('Público')}
               </button>
               <button
                 type="button"
@@ -264,11 +281,11 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
                 onClick={() => setPublic(false)}
               >
                 <EyeOff size={15} />
-                Privado
+                {t('Privado')}
               </button>
             </div>
             <small className="field-hint">
-              {isPublic ? 'Redirige a cualquiera que lo abra o escanee el QR.' : 'No redirige: muestra "Este enlace no está disponible".'}
+              {t(isPublic ? 'Redirige a cualquiera que lo abra o escanee el QR.' : 'No redirige: muestra "Este enlace no está disponible".')}
             </small>
           </div>
 
@@ -276,8 +293,8 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
           <Choice label="Esquinas" options={CORNERS} value={qr.corners} onChange={(corners) => set({ corners })} />
 
           <div className="field">
-            <span>Color</span>
-            <div className="swatches" role="radiogroup" aria-label="Color">
+            <span>{t('Color')}</span>
+            <div className="swatches" role="radiogroup" aria-label={t('Color')}>
               {COLORS.map((c) => {
                 const on = c.color === qr.color && c.color2 === qr.color2;
                 return (
@@ -286,27 +303,107 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
                     type="button"
                     role="radio"
                     aria-checked={on}
-                    aria-label={c.name}
-                    title={c.name}
+                    aria-label={t(c.name)}
+                    title={t(c.name)}
                     className={`swatch${on ? ' on' : ''}`}
                     style={{ background: c.color2 ? `linear-gradient(135deg, ${c.color}, ${c.color2})` : c.color }}
                     onClick={() => set({ color: c.color, color2: c.color2 })}
                   />
                 );
               })}
+              {/* Color libre: abre el selector del sistema. */}
+              <label
+                className={`swatch custom${customColor ? ' on' : ''}`}
+                title={t('Color personalizado')}
+                style={customColor ? { background: qr.color2 ? `linear-gradient(135deg, ${qr.color}, ${qr.color2})` : qr.color } : undefined}
+              >
+                <input
+                  type="color"
+                  value={qr.color}
+                  aria-label={t('Color personalizado')}
+                  onChange={(e) => set({ color: e.target.value })}
+                />
+              </label>
+            </div>
+            <div className="color-extra">
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={!!qr.color2}
+                  onChange={(e) => set({ color2: e.target.checked ? '#be185d' : null })}
+                />
+                {t('Degradado')}
+              </label>
+              {qr.color2 && (
+                <label className="color-input" title={t('Segundo color')}>
+                  <input type="color" value={qr.color2} onChange={(e) => set({ color2: e.target.value })} />
+                  <span>{qr.color2}</span>
+                </label>
+              )}
+            </div>
+            {tooLight && <small className="field-hint warn">{t('Un color tan claro puede no leerse bien al escanear.')}</small>}
+          </div>
+
+          <div className="field">
+            <span>{t('Logo en el centro')}</span>
+            <div className="pills" role="radiogroup" aria-label={t('Logo en el centro')}>
+              {LOGOS.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={o.value === qr.logo}
+                  className={`pill sm${o.value === qr.logo ? ' on' : ''}`}
+                  onClick={() => set({ logo: o.value })}
+                >
+                  {t(o.label)}
+                </button>
+              ))}
+              <label className={`pill sm${qr.logo === 'custom' ? ' on' : ''}`} role="radio" aria-checked={qr.logo === 'custom'}>
+                {qr.logo === 'custom' && qr.logoData ? (
+                  <img src={qr.logoData} alt="" className="pill-logo" />
+                ) : (
+                  <Upload size={15} />
+                )}
+                {t(qr.logoData ? 'Tu logo' : 'Subir logo')}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                  className="visually-hidden"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!f) {
+                      if (qr.logoData) set({ logo: 'custom' });
+                      return;
+                    }
+                    try {
+                      set({ logo: 'custom', logoData: await readLogo(f) });
+                    } catch {
+                      ui.toast(t('No se pudo leer esa imagen'));
+                    }
+                  }}
+                  onClick={(e) => {
+                    // Si ya hay un logo, el primer clic solo lo vuelve a elegir.
+                    if (qr.logoData && qr.logo !== 'custom') {
+                      e.preventDefault();
+                      set({ logo: 'custom' });
+                    }
+                  }}
+                />
+              </label>
             </div>
           </div>
 
-          <Choice label="Logo en el centro" options={LOGOS} value={qr.logo} onChange={(logo) => set({ logo })} />
-            <Choice
-              label="Fondo"
-              options={[
-                { value: 'white', label: 'Blanco' },
-                { value: 'transparent', label: 'Transparente' },
-              ]}
-              value={qr.bg}
-              onChange={(bg) => set({ bg })}
-            />
+          <Choice
+            label="Fondo"
+            options={[
+              { value: 'white', label: 'Blanco' },
+              { value: 'transparent', label: 'Transparente' },
+            ]}
+            value={qr.bg}
+            onChange={(bg) => set({ bg })}
+          />
         </div>
 
         <div className="qr-side">
@@ -322,9 +419,17 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
                 <Download size={15} />
                 SVG
               </button>
+              <button
+                type="button"
+                className="btn sm wide"
+                onClick={() => downloadQr(url, qr, normTarget, `qr-${code}`, 'png-clear')}
+              >
+                <Download size={15} />
+                {t('PNG transparente')}
+              </button>
             </div>
           ) : (
-            <small className="field-hint center">Podrás descargarlo cuando crees el enlace.</small>
+            <small className="field-hint center">{t('Podrás descargarlo cuando crees el enlace.')}</small>
           )}
         </div>
       </div>
@@ -336,30 +441,31 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
 
 function ShortRow({ item, onEdit }: { item: ShortLink; onEdit: () => void }) {
   const short = useShort();
+  const t = useT();
   const ui = useUI();
   const url = shortUrl(short.base, item.code);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      ui.toast('Enlace copiado');
+      ui.toast(t('Enlace copiado'));
     } catch {
-      ui.toast('No se pudo copiar');
+      ui.toast(t('No se pudo copiar'));
     }
   };
 
   const remove = async () => {
     const ok = await ui.confirm({
-      title: `Borrar "${item.title}"`,
-      body: `${shortLabel(short.base, item.code)} y su QR dejarán de funcionar, también los que ya imprimiste. No se puede deshacer.`,
-      action: 'Borrar enlace',
+      title: t('Borrar "{name}"', { name: item.title }),
+      body: t('{link} y su QR dejarán de funcionar, también los que ya imprimiste. No se puede deshacer.', { link: shortLabel(short.base, item.code) }),
+      action: t('Borrar enlace'),
     });
     if (ok) await short.remove(item.code);
   };
 
   return (
     <li className={`short-row${item.public ? '' : ' is-private'}`}>
-      <button type="button" className="short-qr" onClick={onEdit} aria-label={`Editar ${item.title}`}>
+      <button type="button" className="short-qr" onClick={onEdit} aria-label={t('Editar {name}', { name: item.title })}>
         <QrView data={url} style={item.qr} size={64} target={item.target} />
       </button>
 
@@ -369,7 +475,7 @@ function ShortRow({ item, onEdit }: { item: ShortLink; onEdit: () => void }) {
           {!item.public && (
             <span className="private-badge">
               <EyeOff size={12} />
-              Privado
+              {t('Privado')}
             </span>
           )}
         </div>
@@ -377,7 +483,7 @@ function ShortRow({ item, onEdit }: { item: ShortLink; onEdit: () => void }) {
           <a href={url} target="_blank" rel="noopener noreferrer" className="trunc">
             {shortLabel(short.base, item.code)}
           </a>
-          <button type="button" className="icon-btn xs" aria-label="Copiar enlace corto" title="Copiar" onClick={copy}>
+          <button type="button" className="icon-btn xs" aria-label={t('Copiar enlace corto')} title={t('Copiar')} onClick={copy}>
             <Copy size={14} />
           </button>
         </div>
@@ -387,10 +493,10 @@ function ShortRow({ item, onEdit }: { item: ShortLink; onEdit: () => void }) {
         </a>
       </div>
 
-      <div className="short-clicks" title="Visitas y escaneos">
+      <div className="short-clicks" title={t('Visitas y escaneos')}>
         <MousePointerClick size={16} />
         <strong>{(item.clicks ?? 0).toLocaleString('es-CO')}</strong>
-        <span>{item.clicks === 1 ? 'visita' : 'visitas'}</span>
+        <span>{t(item.clicks === 1 ? 'visita' : 'visitas')}</span>
       </div>
 
       <button
@@ -398,29 +504,34 @@ function ShortRow({ item, onEdit }: { item: ShortLink; onEdit: () => void }) {
         className={`switch${item.public ? ' on' : ''}`}
         role="switch"
         aria-checked={item.public}
-        aria-label={item.public ? 'Público: toca para hacerlo privado' : 'Privado: toca para hacerlo público'}
+        aria-label={t(item.public ? 'Público: toca para hacerlo privado' : 'Privado: toca para hacerlo público')}
         onClick={() => short.update(item.code, { public: !item.public })}
       >
         <span className="switch-track">
           <span className="switch-knob" />
         </span>
-        <span className="switch-label">{item.public ? 'Público' : 'Privado'}</span>
+        <span className="switch-label">{t(item.public ? 'Público' : 'Privado')}</span>
       </button>
 
       <div className="short-actions">
         <button type="button" className="btn sm" onClick={copy}>
           <Copy size={15} />
-          Copiar
+          {t('Copiar')}
         </button>
         <Menu
-          label={`Opciones de ${item.title}`}
+          label={t('Opciones de {name}', { name: item.title })}
           small
           items={[
-            { label: 'Editar', icon: Pencil, onSelect: onEdit },
-            { label: 'Descargar QR (PNG)', icon: Download, onSelect: () => downloadQr(url, item.qr, item.target, `qr-${item.code}`, 'png') },
-            { label: 'Descargar QR (SVG)', icon: Download, onSelect: () => downloadQr(url, item.qr, item.target, `qr-${item.code}`, 'svg') },
-            { label: 'Abrir enlace corto', icon: ExternalLink, onSelect: () => window.open(url, '_blank', 'noopener,noreferrer') },
-            { label: 'Borrar', icon: Trash2, danger: true, onSelect: remove },
+            { label: t('Editar'), icon: Pencil, onSelect: onEdit },
+            { label: t('Descargar QR (PNG)'), icon: Download, onSelect: () => downloadQr(url, item.qr, item.target, `qr-${item.code}`, 'png') },
+            {
+              label: t('Descargar QR (PNG transparente)'),
+              icon: Download,
+              onSelect: () => downloadQr(url, item.qr, item.target, `qr-${item.code}`, 'png-clear'),
+            },
+            { label: t('Descargar QR (SVG)'), icon: Download, onSelect: () => downloadQr(url, item.qr, item.target, `qr-${item.code}`, 'svg') },
+            { label: t('Abrir enlace corto'), icon: ExternalLink, onSelect: () => window.open(url, '_blank', 'noopener,noreferrer') },
+            { label: t('Borrar'), icon: Trash2, danger: true, onSelect: remove },
           ]}
         />
       </div>
@@ -430,15 +541,29 @@ function ShortRow({ item, onEdit }: { item: ShortLink; onEdit: () => void }) {
 
 export default function ShortLinksPage() {
   const short = useShort();
+  const t = useT();
+  const { canShorten } = useAuth();
   const [editing, setEditing] = useState<ShortLink | 'new' | null>(null);
   const clicks = useMemo(() => short.items.reduce((n, i) => n + (i.clicks ?? 0), 0), [short.items]);
+
+  if (!canShorten) {
+    return (
+      <div className="empty-page">
+        <div className="empty-card">
+          <QrCode size={32} />
+          <h1>{t('Enlaces cortos')}</h1>
+          <p>{t('Por ahora solo el administrador puede crear enlaces cortos y QR.')}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
       <header className="page-head">
         <div className="page-title">
           <QrCode size={28} />
-          <h1>Enlaces</h1>
+          <h1>{t('Enlaces')}</h1>
           <span className="meta">
             {plural(short.items.length, 'enlace', 'enlaces')}, {plural(clicks, 'visita', 'visitas')}
           </span>
@@ -446,7 +571,7 @@ export default function ShortLinksPage() {
         <div className="row">
           <button type="button" className="btn primary" onClick={() => setEditing('new')}>
             <Plus size={16} />
-            Nuevo enlace
+            {t('Nuevo enlace')}
           </button>
         </div>
       </header>
@@ -466,7 +591,7 @@ export default function ShortLinksPage() {
       ) : short.items.length === 0 ? (
         <button type="button" className="empty-row" onClick={() => setEditing('new')}>
           <Plus size={17} />
-          Crea tu primer enlace corto con su QR. Si después cambias el destino, el QR sigue sirviendo.
+          {t('Crea tu primer enlace corto con su QR. Si después cambias el destino, el QR sigue sirviendo.')}
         </button>
       ) : (
         <ul className="short-list">

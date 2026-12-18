@@ -5,8 +5,9 @@ import { kindOf, relationLabel, relationsOf } from '@/lib/links';
 import { SignupIcon, signupMethod, type SignupMethod } from '@/lib/signup';
 import { useData } from '@/lib/data';
 import type { LinkItem } from '@/lib/types';
-import { placeOf, PLACE_LABEL, shortAddress } from '@/lib/util';
+import { placeOf, PLACE_LABEL, plural, shortAddress } from '@/lib/util';
 import { PlaceBadge } from './PlaceBadge';
+import { useT } from '@/lib/i18n';
 import { useActions } from './actions';
 import { Favicon } from './Favicon';
 import { Menu, type MenuItem } from './Menu';
@@ -40,6 +41,7 @@ function CardBody({
 }) {
   const data = useData();
   const ui = useUI();
+  const t = useT();
   const { removeLink } = useActions();
   const children = data.links.filter((l) => l.parentId === link.id).length;
   const related = relationsOf(link.id, data.links).map((r) => ({
@@ -56,7 +58,7 @@ function CardBody({
 
   const items: MenuItem[] = [
     {
-      label: 'Editar',
+      label: t('Editar'),
       icon: Pencil,
       onSelect: () => ui.openDialog({ type: 'link', spaceId: link.spaceId, sectionId: link.sectionId, link }),
     },
@@ -64,13 +66,13 @@ function CardBody({
       ? []
       : [
           {
-            label: 'Agregar subcuenta',
+            label: t('Agregar subcuenta'),
             icon: CornerDownRight,
             onSelect: () =>
               ui.openDialog({ type: 'link', spaceId: link.spaceId, sectionId: link.sectionId, parentId: link.id }),
           },
         ]),
-    { label: 'Borrar', icon: Trash2, danger: true, onSelect: () => removeLink(link) },
+    { label: t('Borrar'), icon: Trash2, danger: true, onSelect: () => removeLink(link) },
   ];
 
   return (
@@ -119,7 +121,7 @@ function CardBody({
             className={`chip-btn${expanded ? ' on' : ''}`}
             onClick={onToggleChildren}
             aria-expanded={expanded}
-            aria-label={`${children} subcuentas`}
+            aria-label={plural(children, 'subcuenta', 'subcuentas')}
           >
             {children}
             <ChevronDown size={13} />
@@ -128,22 +130,22 @@ function CardBody({
         <button
           type="button"
           className="icon-btn sm star"
-          aria-label={link.favorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+          aria-label={t(link.favorite ? 'Quitar de favoritos' : 'Agregar a favoritos')}
           aria-pressed={link.favorite}
           onClick={() => data.updateLink(link.id, { favorite: !link.favorite })}
         >
           <Star size={16} fill={link.favorite ? 'currentColor' : 'none'} />
         </button>
-        <Menu items={items} label={`Opciones de ${link.title}`} small />
+        <Menu items={items} label={t('Opciones de {name}', { name: link.title })} small />
       </div>
       </div>
       {(evenBody || alts.length > 0 || link.note || link.signup?.method || related.length > 0) && (
       <div className="card-body">
       {link.note && <p className="card-note">{link.note}</p>}
       {link.signup?.method && (
-        <div className="card-signup" title={`Cuenta creada con ${signupMethod(link.signup.method).label}`}>
+        <div className="card-signup" title={t('Cuenta creada con {method}', { method: t(signupMethod(link.signup.method).label) })}>
           <SignupIcon method={link.signup.method as SignupMethod} size={16} />
-          <span className="trunc">{link.signup.id || signupMethod(link.signup.method).label}</span>
+          <span className="trunc">{link.signup.id || t(signupMethod(link.signup.method).label)}</span>
         </div>
       )}
       {(alts.length > 0 || related.length > 0) && (
@@ -156,7 +158,7 @@ function CardBody({
               target="_blank"
               rel="noopener noreferrer"
               draggable={false}
-              title={`Abrir ${PLACE_LABEL[placeOf(u)].toLowerCase()}: ${u}`}
+              title={t('Abrir ({place}): {url}', { place: t(PLACE_LABEL[placeOf(u)]).toLowerCase(), url: u })}
               onClick={(e) => {
                 if (wasJustDragged()) e.preventDefault();
                 else data.touchLinks([link.id]);

@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState } fro
 import type { LinkItem, Section, Space } from '@/lib/types';
 import { ExternalLink, ShieldAlert, Trash2, X } from 'lucide-react';
 import { hostOf } from '@/lib/util';
+import { useT } from '@/lib/i18n';
 import { Favicon } from './Favicon';
 import { Modal } from './Modal';
 
@@ -32,6 +33,7 @@ const Ctx = createContext<UI | null>(null);
 
 export function UIProvider({ children }: { children: React.ReactNode }) {
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const t = useT();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [ask, setAsk] = useState<ConfirmOpts | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -85,7 +87,7 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
             <>
               <button type="button" className="btn" onClick={() => answer(false)} autoFocus>
                 <X size={16} />
-                Cancelar
+                {t('Cancelar')}
               </button>
               <button type="submit" className="btn danger">
                 <Trash2 size={16} />
@@ -99,22 +101,22 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
       )}
       {blocked && (
         <Modal
-          title={blocked.length === 1 ? 'Chrome bloqueó 1 pestaña' : `Chrome bloqueó ${blocked.length} pestañas`}
+          title={blocked.length === 1 ? t('Chrome bloqueó 1 pestaña') : t('Chrome bloqueó {n} pestañas', { n: blocked.length })}
           width={520}
           onClose={() => setBlocked(null)}
           footer={
             <button type="button" className="btn primary" onClick={() => setBlocked(null)}>
               <X size={16} />
-              Cerrar
+              {t('Cerrar')}
             </button>
           }
         >
           <div className="blocked-help">
             <ShieldAlert size={20} />
             <p>
-              El navegador solo deja abrir una pestaña por clic. Para que <b>Abrir todo</b> funcione siempre, permite
-              las ventanas emergentes de este sitio una sola vez: en la barra de direcciones toca el icono de ventana
-              bloqueada, elige <b>Permitir siempre</b> y listo.
+              {t('El navegador solo deja abrir una pestaña por clic. Para que')} <b>{t('Abrir todo')}</b>{' '}
+              {t('funcione siempre, permite las ventanas emergentes de este sitio una sola vez: en la barra de direcciones toca el icono de ventana bloqueada, elige')}{' '}
+              <b>{t('Permitir siempre')}</b> {t('y listo.')}
             </p>
           </div>
           <div className="blocked-list">

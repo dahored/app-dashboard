@@ -16,6 +16,7 @@ import {
   useRole,
   useTypeahead,
 } from '@floating-ui/react';
+import { useT } from '@/lib/i18n';
 import { Check, ChevronDown, Search } from 'lucide-react';
 
 export type SelectOption = {
@@ -42,7 +43,7 @@ export function Select({
   onChange,
   options,
   disabled,
-  placeholder = 'Elegir',
+  placeholder: placeholderProp,
   label,
 }: {
   value: string;
@@ -53,6 +54,8 @@ export function Select({
   /** Nombre accesible del selector. */
   label: string;
 }) {
+  const t = useT();
+  const placeholder = placeholderProp ?? t('Elegir');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<number | null>(null);
   const [q, setQ] = useState('');
@@ -152,8 +155,8 @@ export function Select({
                       setQ(e.target.value);
                       setActive(0);
                     }}
-                    placeholder="Buscar"
-                    aria-label={`Buscar en ${label}`}
+                    placeholder={t('Buscar')}
+                    aria-label={t('Buscar en {name}', { name: label })}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && active != null && filtered[active]) {
                         e.preventDefault();
@@ -201,7 +204,7 @@ export function Select({
                     </Fragment>
                   );
                 })}
-                {filtered.length === 0 && <p className="select-empty">Nada coincide con “{q}”.</p>}
+                {filtered.length === 0 && <p className="select-empty">{t('Nada coincide con “{q}”.', { q })}</p>}
               </div>
             </div>
           </FloatingFocusManager>
@@ -216,7 +219,7 @@ export function MultiSelect({
   values,
   onChange,
   options,
-  placeholder = 'Ninguno',
+  placeholder: placeholderProp,
   label,
   empty,
 }: {
@@ -228,6 +231,8 @@ export function MultiSelect({
   /** Texto cuando no hay opciones para elegir. */
   empty?: string;
 }) {
+  const t = useT();
+  const placeholder = placeholderProp ?? t('Ninguno');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<number | null>(null);
   const [q, setQ] = useState('');
@@ -321,8 +326,8 @@ export function MultiSelect({
                       setQ(e.target.value);
                       setActive(0);
                     }}
-                    placeholder="Buscar"
-                    aria-label={`Buscar en ${label}`}
+                    placeholder={t('Buscar')}
+                    aria-label={t('Buscar en {name}', { name: label })}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && active != null && filtered[active]) {
                         e.preventDefault();
@@ -373,8 +378,8 @@ export function MultiSelect({
                     </Fragment>
                   );
                 })}
-                {options.length === 0 && <p className="select-empty">{empty ?? 'No hay opciones.'}</p>}
-                {options.length > 0 && filtered.length === 0 && <p className="select-empty">Nada coincide con “{q}”.</p>}
+                {options.length === 0 && <p className="select-empty">{empty ?? t('No hay opciones.')}</p>}
+                {options.length > 0 && filtered.length === 0 && <p className="select-empty">{t('Nada coincide con “{q}”.', { q })}</p>}
               </div>
             </div>
           </FloatingFocusManager>

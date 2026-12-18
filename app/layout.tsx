@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/figtree';
 import '@fontsource-variable/bricolage-grotesque';
 import { AuthProvider } from '@/lib/auth';
+import { cookies, headers } from 'next/headers';
+import { I18nProvider } from '@/lib/i18n';
+import { LANG_COOKIE, pickLang } from '@/lib/tr';
 import type { FirebaseConfig } from '@/lib/types';
 import './globals.css';
 
@@ -30,22 +33,29 @@ function readConfig(): FirebaseConfig | null {
   };
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const allowed = (process.env.ALLOWED_EMAILS ?? '')
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // "*" o vacio: cualquiera entra con su cuenta de Google y ve solo lo suyo.
+  const emails = (v: string | undefined) =>
+    (v ?? '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter((e) => e && e !== '*');
+  const allowed = emails(process.env.ALLOWED_EMAILS);
+  const lang = pickLang((await cookies()).get(LANG_COOKIE)?.value, (await headers()).get('accept-language'));
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <I18nProvider initial={lang}>
         <AuthProvider
           config={readConfig()}
           allowedEmails={allowed}
+          shortAdmins={emails(process.env.SHORT_ADMINS)}
           shortBase={(process.env.SHORT_BASE_URL || 'https://go.myappcube.com').replace(/\/+$/, '')}
         >
           {children}
         </AuthProvider>
+        </I18nProvider>
       </body>
     </html>
   );

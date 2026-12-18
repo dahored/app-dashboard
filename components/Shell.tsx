@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { Menu as MenuIcon, Search } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { DataProvider, useData } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 import { ShortProvider } from '@/lib/short';
 import { CommandPalette } from './CommandPalette';
 import { Dialogs } from './Dialogs';
@@ -18,6 +19,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   const data = useData();
   const ui = useUI();
   const [navOpen, setNavOpen] = useState(false);
+  const t = useT();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -37,23 +39,23 @@ function Frame({ children }: { children: React.ReactNode }) {
       </Suspense>
       <div className="main">
         <div className="topbar">
-          <button type="button" className="icon-btn" aria-label="Abrir menú" onClick={() => setNavOpen(true)}>
+          <button type="button" className="icon-btn" aria-label={t('Abrir menú')} onClick={() => setNavOpen(true)}>
             <MenuIcon size={20} />
           </button>
           <span className="topbar-title">
             <Logo size={20} />
             Cubby
           </span>
-          <button type="button" className="icon-btn" aria-label="Buscar" onClick={() => ui.setPaletteOpen(true)}>
+          <button type="button" className="icon-btn" aria-label={t('Buscar')} onClick={() => ui.setPaletteOpen(true)}>
             <Search size={20} />
           </button>
         </div>
         {!config && (
           <div className="notice">
-            Modo local: Firebase no está configurado. Los datos se guardan solo en este navegador.
+            {t('Modo local: Firebase no está configurado. Los datos se guardan solo en este navegador.')}
           </div>
         )}
-        {data.failed && <div className="notice error">{data.failed}</div>}
+        {data.failed && <div className="notice error">{t(data.failed)}</div>}
         <div className="content">{data.ready ? <Suspense>{children}</Suspense> : <PageSkeleton />}</div>
       </div>
       <Dialogs />

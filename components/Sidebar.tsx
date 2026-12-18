@@ -7,6 +7,7 @@ import { Home, LogOut, Moon, Plus, QrCode, Search, Sun } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useData } from '@/lib/data';
 import { useShort } from '@/lib/short';
+import { useLang, useT } from '@/lib/i18n';
 import { sectionIcon, SpaceIcon } from '@/lib/icons';
 import type { Space } from '@/lib/types';
 import { Logo } from './Logo';
@@ -28,6 +29,7 @@ function SpaceRow({
   onNavigate: () => void;
 }) {
   const data = useData();
+  const t = useT();
   const params = useSearchParams();
   const drag = useSortableItem(space.id);
   const sections = data.sections.filter((s) => s.spaceId === space.id);
@@ -48,8 +50,8 @@ function SpaceRow({
           className="nav-icon-btn"
           disabled={!sections.length}
           aria-expanded={sections.length ? isOpen : undefined}
-          aria-label={`${isOpen ? 'Ocultar' : 'Mostrar'} secciones de ${space.name}`}
-          title={sections.length ? (isOpen ? 'Ocultar secciones' : 'Mostrar secciones') : undefined}
+          aria-label={t(isOpen ? 'Ocultar secciones de {name}' : 'Mostrar secciones de {name}', { name: space.name })}
+          title={sections.length ? t(isOpen ? 'Ocultar secciones' : 'Mostrar secciones') : undefined}
           onClick={() => onToggle(!isOpen)}
         >
           <SpaceIcon icon={space.icon} size={18} />
@@ -93,9 +95,11 @@ function SpaceRow({
 }
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { user, config, signOut } = useAuth();
+  const { user, config, signOut, canShorten } = useAuth();
   const data = useData();
   const short = useShort();
+  const t = useT();
+  const { lang, setLang } = useLang();
   const ui = useUI();
   const pathname = usePathname();
   const [dark, setDark] = useState(false);
@@ -138,32 +142,34 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           </Link>
           <button type="button" className="search-btn" onClick={() => ui.setPaletteOpen(true)}>
             <Search size={17} />
-            <span>Buscar</span>
+            <span>{t('Buscar')}</span>
             <kbd>Ctrl K</kbd>
           </button>
         </div>
 
-        <nav className="side-nav" aria-label="Principal">
+        <nav className="side-nav" aria-label={t('Principal')}>
           <Link href="/" className={`nav-item${pathname === '/' ? ' active' : ''}`} onClick={onClose}>
             <Home size={18} />
-            <span className="nav-label">Inicio</span>
+            <span className="nav-label">{t('Inicio')}</span>
           </Link>
+          {canShorten && (
           <Link
             href="/links"
             className={`nav-item${pathname.startsWith('/links') ? ' active' : ''}`}
             onClick={onClose}
           >
             <QrCode size={18} />
-            <span className="nav-label">Enlaces</span>
+            <span className="nav-label">{t('Enlaces')}</span>
             {short.items.length > 0 && <span className="nav-count">{short.items.length}</span>}
           </Link>
+          )}
 
           <div className="nav-head">
-            <span>Espacios</span>
+            <span>{t('Espacios')}</span>
             <button
               type="button"
               className="icon-btn sm"
-              aria-label="Nuevo espacio"
+              aria-label={t('Nuevo espacio')}
               onClick={() => ui.openDialog({ type: 'space' })}
             >
               <Plus size={17} />
@@ -180,7 +186,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
               ))}
             </div>
           ) : data.spaces.length === 0 ? (
-            <p className="nav-empty">Aún no tienes espacios.</p>
+            <p className="nav-empty">{t('Aún no tienes espacios.')}</p>
           ) : (
             <SortableList
               id="spaces"
@@ -218,14 +224,23 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           <button
             type="button"
             className="icon-btn sm"
-            aria-label={dark ? 'Usar tema claro' : 'Usar tema oscuro'}
-            title={dark ? 'Tema claro' : 'Tema oscuro'}
+            aria-label={t(dark ? 'Usar tema claro' : 'Usar tema oscuro')}
+            title={t(dark ? 'Tema claro' : 'Tema oscuro')}
             onClick={toggleTheme}
           >
             {dark ? <Sun size={17} /> : <Moon size={17} />}
           </button>
+          <button
+            type="button"
+            className="icon-btn sm lang-btn"
+            aria-label={t('Cambiar idioma a inglés')}
+            title={t('Cambiar idioma a inglés')}
+            onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
+          >
+            {lang === 'es' ? 'EN' : 'ES'}
+          </button>
           {config && (
-            <button type="button" className="icon-btn sm" aria-label="Cerrar sesión" onClick={signOut}>
+            <button type="button" className="icon-btn sm" aria-label={t('Cerrar sesión')} title={t('Cerrar sesión')} onClick={signOut}>
               <LogOut size={17} />
             </button>
           )}

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { useData } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 import { SpaceIcon } from '@/lib/icons';
 import { hostOf, placeOf, PLACE_LABEL } from '@/lib/util';
 import { Favicon } from './Favicon';
@@ -24,6 +25,7 @@ export function CommandPalette() {
   const data = useData();
   const router = useRouter();
   const [q, setQ] = useState('');
+  const t = useT();
   const [active, setActive] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const close = () => setPaletteOpen(false);
@@ -33,7 +35,7 @@ export function CommandPalette() {
     const spaceName = (id: string) => data.spaces.find((s) => s.id === id)?.name ?? '';
     const sectionName = (id: string) => data.sections.find((s) => s.id === id)?.name ?? '';
     const links: Result[] = data.links
-      .filter((l) => !query || norm([l.title, l.url, ...(l.alts ?? []), l.account, l.tags.join(' '), l.note, l.signup?.id ?? '', [l.url, ...(l.alts ?? [])].map((u) => PLACE_LABEL[placeOf(u)]).join(' ')].join(' ')).includes(query))
+      .filter((l) => !query || norm([l.title, l.url, ...(l.alts ?? []), l.account, l.tags.join(' '), l.note, l.signup?.id ?? '', [l.url, ...(l.alts ?? [])].map((u) => `${PLACE_LABEL[placeOf(u)]} ${t(PLACE_LABEL[placeOf(u)])}`).join(' ')].join(' ')).includes(query))
       .sort((a, b) => (b.lastOpenedAt ?? 0) - (a.lastOpenedAt ?? 0))
       .slice(0, 30)
       .map((l) => ({
@@ -41,13 +43,13 @@ export function CommandPalette() {
         id: l.id,
         title: l.title,
         url: l.url,
-        sub: `${l.account || hostOf(l.url)}, en ${spaceName(l.spaceId)} / ${sectionName(l.sectionId)}`,
+        sub: t('{who}, en {space} / {section}', { who: l.account || hostOf(l.url), space: spaceName(l.spaceId), section: sectionName(l.sectionId) }),
       }));
     const spaces: Result[] = data.spaces
       .filter((s) => !query || norm(s.name).includes(query))
-      .map((s) => ({ kind: 'space', id: s.id, title: s.name, sub: 'Espacio', color: s.color, icon: s.icon }));
+      .map((s) => ({ kind: 'space', id: s.id, title: s.name, sub: t('Espacio'), color: s.color, icon: s.icon }));
     return query ? [...links, ...spaces] : [...spaces, ...links];
-  }, [q, data.links, data.spaces, data.sections]);
+  }, [q, data.links, data.spaces, data.sections, t]);
 
   useEffect(() => setActive(0), [q]);
   useEffect(() => {
@@ -66,14 +68,14 @@ export function CommandPalette() {
 
   return (
     <div className="overlay top" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="palette" role="dialog" aria-modal="true" aria-label="Buscar">
+      <div className="palette" role="dialog" aria-modal="true" aria-label={t('Buscar')}>
         <div className="palette-input">
           <Search size={18} />
           <input
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar accesos, cuentas o espacios"
+            placeholder={t('Buscar accesos, cuentas o espacios')}
             onKeyDown={(e) => {
               if (e.key === 'ArrowDown') {
                 e.preventDefault();
@@ -90,7 +92,7 @@ export function CommandPalette() {
           <kbd>Esc</kbd>
         </div>
         <div className="palette-list" ref={list}>
-          {results.length === 0 && <p className="palette-empty">Sin resultados para “{q}”.</p>}
+          {results.length === 0 && <p className="palette-empty">{t('Sin resultados para “{q}”.', { q })}</p>}
           {results.map((r, i) => (
             <button
               key={`${r.kind}-${r.id}`}
