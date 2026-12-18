@@ -74,6 +74,9 @@ type ShortData = {
 };
 
 const Ctx = createContext<ShortData | null>(null);
+
+const settle = (p: Promise<unknown>) =>
+  Promise.race([p.catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
 const LOCAL_KEY = 'app-dashboard:short';
 
 /**
@@ -164,11 +167,12 @@ export function ShortProvider({ children }: { children: React.ReactNode }) {
               : 'No se pudo crear el enlace. Revisa la conexión.';
           }
         },
+        // Como en el resto de la app: el cambio se ve al instante y no se espera mas de 3 s al servidor.
         async update(code, patch) {
-          await fs.updateDoc(ref(code), { ...patch, updatedAt: Date.now() });
+          await settle(fs.updateDoc(ref(code), { ...patch, updatedAt: Date.now() }));
         },
         async remove(code) {
-          await fs.deleteDoc(ref(code));
+          await settle(fs.deleteDoc(ref(code)));
         },
       };
     })();

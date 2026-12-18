@@ -21,6 +21,7 @@ import {
 import { Favicon } from '@/components/Favicon';
 import { Menu } from '@/components/Menu';
 import { Modal } from '@/components/Modal';
+import { Spinner } from '@/components/Loading';
 import { downloadQr, QrView, readLogo } from '@/components/QrCode';
 import { useUI } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -173,11 +174,11 @@ function ShortDialog({ item, onClose }: { item: ShortLink | null; onClose: () =>
       onSubmit={submit}
       footer={
         <>
-          <button type="button" className="btn" onClick={onClose}>
+          <button type="button" className="btn" onClick={onClose} disabled={saving}>
             {t('Cancelar')}
           </button>
-          <button type="submit" className="btn primary" disabled={saving}>
-            {item ? <Check size={16} /> : <Plus size={16} />}
+          <button type="submit" className="btn primary" disabled={saving} aria-busy={saving}>
+            {saving ? <Spinner size={16} /> : item ? <Check size={16} /> : <Plus size={16} />}
             {t(item ? 'Guardar' : 'Crear enlace')}
           </button>
         </>

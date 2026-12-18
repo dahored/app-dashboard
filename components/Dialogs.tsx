@@ -11,9 +11,10 @@ import { Select, type SelectOption } from './Select';
 import { kindOf, relationLabel, relationsOf } from '@/lib/links';
 import type { Relation } from '@/lib/types';
 import { SPACE_COLORS } from '@/lib/types';
-import { hostOf, isValidUrl, normalizeUrl, placeOf, titleFromUrl } from '@/lib/util';
+import { hostOf, isValidUrl, normalizeUrl, placeOf, plural, titleFromUrl } from '@/lib/util';
 import { PlaceBadge } from './PlaceBadge';
 import { Modal } from './Modal';
+import { Spinner } from './Loading';
 import { useUI, type Dialog } from './ui';
 import { useT } from '@/lib/i18n';
 import { SIGNUP_METHODS, SignupIcon, signupMethod, type SignupMethod } from '@/lib/signup';
@@ -24,22 +25,25 @@ function Footer({
   onClose,
   label,
   disabled,
+  loading,
   icon: Icon = Check,
 }: {
   onClose: () => void;
   label: string;
   disabled?: boolean;
+  /** Mientras guarda: rueda en el boton y no se puede volver a enviar. */
+  loading?: boolean;
   icon?: LucideIcon;
 }) {
   const t = useT();
   return (
     <>
-      <button type="button" className="btn" onClick={onClose}>
+      <button type="button" className="btn" onClick={onClose} disabled={loading}>
         <X size={16} />
         {t('Cancelar')}
       </button>
-      <button type="submit" className="btn primary" disabled={disabled}>
-        <Icon size={16} />
+      <button type="submit" className="btn primary" disabled={disabled || loading} aria-busy={loading}>
+        {loading ? <Spinner size={16} /> : <Icon size={16} />}
         {label}
       </button>
     </>
@@ -49,6 +53,7 @@ function Footer({
 function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
   const data = useData();
   const t = useT();
+  const ui = useUI();
   const router = useRouter();
   const [name, setName] = useState(d.space?.name ?? '');
   const [color, setColor] = useState(d.space?.color ?? SPACE_COLORS[6]);
@@ -56,11 +61,18 @@ function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
   const [picked, setPicked] = useState<string | null>(d.space?.icon ?? null);
   const icon = picked ?? guessSpaceIcon(name);
   const ok = name.trim().length > 0;
+  const [saving, setSaving] = useState(false);
   const submit = async () => {
-    if (!ok) return;
+    if (!ok || saving) return;
+    setSaving(true);
+    if (d.space) {
+      await data.updateSpace(d.space.id, { name: name.trim(), color, icon });
+      ui.toast(t('Cambios guardados'));
+    } else {
+      router.push(`/spaces/${await data.createSpace(name.trim(), color, icon)}`);
+      ui.toast(t('Espacio creado'));
+    }
     onClose();
-    if (d.space) await data.updateSpace(d.space.id, { name: name.trim(), color, icon });
-    else router.push(`/spaces/${await data.createSpace(name.trim(), color, icon)}`);
   };
   return (
     <Modal
@@ -68,7 +80,7 @@ function SpaceDialog({ d, onClose }: { d: Of<'space'>; onClose: () => void }) {
       width={500}
       onClose={onClose}
       onSubmit={submit}
-      footer={<Footer onClose={onClose} label={t(d.space ? 'Guardar' : 'Crear espacio')} disabled={!ok} icon={d.space ? Check : Plus} />}
+      footer={<Footer onClose={onClose} label={t(d.space ? 'Guardar' : 'Crear espacio')} disabled={!ok} loading={saving} icon={d.space ? Check : Plus} />}
     >
       <label className="field">
         <span>{t('Nombre')}</span>
@@ -134,17 +146,21 @@ function IconGrid({ value, color, onPick }: { value: string; color: string; onPi
 function SectionDialog({ d, onClose }: { d: Of<'section'>; onClose: () => void }) {
   const data = useData();
   const t = useT();
+  const ui = useUI();
   const [name, setName] = useState(d.section?.name ?? '');
   // Mientras no elijas un icono, se sugiere uno segun el nombre.
   const [picked, setPicked] = useState<string | null>(d.section?.icon ?? null);
   const icon = picked ?? guessSectionIcon(name);
   const color = data.spaces.find((s) => s.id === d.spaceId)?.color ?? SPACE_COLORS[6];
   const ok = name.trim().length > 0;
+  const [saving, setSaving] = useState(false);
   const submit = async () => {
-    if (!ok) return;
-    onClose();
+    if (!ok || saving) return;
+    setSaving(true);
     if (d.section) await data.updateSection(d.section.id, { name: name.trim(), icon });
     else await data.createSection(d.spaceId, name.trim(), icon);
+    ui.toast(t(d.section ? 'Cambios guardados' : 'Sección creada'));
+    onClose();
   };
   return (
     <Modal
@@ -152,7 +168,7 @@ function SectionDialog({ d, onClose }: { d: Of<'section'>; onClose: () => void }
       width={500}
       onClose={onClose}
       onSubmit={submit}
-      footer={<Footer onClose={onClose} label={t(d.section ? 'Guardar' : 'Crear sección')} disabled={!ok} icon={d.section ? Check : Plus} />}
+      footer={<Footer onClose={onClose} label={t(d.section ? 'Guardar' : 'Crear sección')} disabled={!ok} loading={saving} icon={d.section ? Check : Plus} />}
     >
       <label className="field">
         <span>{t('Nombre')}</span>
@@ -250,9 +266,10 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
     setUrl(next);
   };
 
+  const [saving, setSaving] = useState(false);
   const submit = async () => {
     setTouched(true);
-    if (!ok) return;
+    if (!ok || saving) return;
     const section = data.sections.find((s) => s.id === sectionId);
     if (!section) return;
     const fields = {
@@ -272,9 +289,11 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
       // Si se desmarca "Enlazar app", se quitan todos los enlaces.
       relations: linking ? relations : [],
     };
-    onClose();
+    setSaving(true);
     if (l) await data.updateLink(l.id, fields);
     else await data.createLinks([fields]);
+    ui.toast(t(l ? 'Cambios guardados' : 'Acceso agregado'));
+    onClose();
   };
 
   return (
@@ -283,7 +302,7 @@ function LinkDialog({ d, onClose }: { d: Of<'link'>; onClose: () => void }) {
       width={560}
       onClose={onClose}
       onSubmit={submit}
-      footer={<Footer onClose={onClose} label={t(l ? 'Guardar' : 'Agregar')} icon={l ? Check : Plus} />}
+      footer={<Footer onClose={onClose} label={t(l ? 'Guardar' : 'Agregar')} icon={l ? Check : Plus} loading={saving} />}
     >
       <div className="form-grid">
         <div className="field span-2">
@@ -502,8 +521,10 @@ function MoveSectionDialog({ d, onClose }: { d: Of<'moveSection'>; onClose: () =
   ];
   const ok = target === '__new' ? newName.trim().length > 0 : !!target;
 
+  const [saving, setSaving] = useState(false);
   const submit = async () => {
-    if (!ok) return;
+    if (!ok || saving) return;
+    setSaving(true);
     let spaceId = target;
     let spaceName = data.spaces.find((s) => s.id === target)?.name ?? '';
     if (target === '__new') {
@@ -511,10 +532,10 @@ function MoveSectionDialog({ d, onClose }: { d: Of<'moveSection'>; onClose: () =
       const color = SPACE_COLORS[(data.spaces.length * 2 + 1) % SPACE_COLORS.length];
       spaceId = await data.createSpace(spaceName, color, guessSpaceIcon(spaceName));
     }
-    onClose();
     await data.moveSectionToSpace(d.section.id, spaceId);
     ui.toast(t('{section} se movió a {space}.', { section: d.section.name, space: spaceName }));
     router.push(`/spaces/${spaceId}?section=${d.section.id}`);
+    onClose();
   };
 
   return (
@@ -522,7 +543,7 @@ function MoveSectionDialog({ d, onClose }: { d: Of<'moveSection'>; onClose: () =
       title={t('Mover "{name}"', { name: d.section.name })}
       onClose={onClose}
       onSubmit={submit}
-      footer={<Footer onClose={onClose} label={t('Mover')} disabled={!ok} icon={FolderInput} />}
+      footer={<Footer onClose={onClose} label={t('Mover')} disabled={!ok} loading={saving} icon={FolderInput} />}
     >
       <div className="field">
         <span>{t('Espacio de destino')}</span>
@@ -555,6 +576,7 @@ function MoveSectionDialog({ d, onClose }: { d: Of<'moveSection'>; onClose: () =
 function ImportDialog({ d, onClose }: { d: Of<'import'>; onClose: () => void }) {
   const data = useData();
   const t = useT();
+  const ui = useUI();
   const [text, setText] = useState('');
   const parsed = useMemo(
     () =>
@@ -574,12 +596,15 @@ function ImportDialog({ d, onClose }: { d: Of<'import'>; onClose: () => void }) 
   );
   const good = parsed.filter((p): p is { title: string; url: string } => !!p);
   const bad = parsed.length - good.length;
+  const [saving, setSaving] = useState(false);
   const submit = async () => {
-    if (!good.length) return;
-    onClose();
+    if (!good.length || saving) return;
+    setSaving(true);
     await data.createLinks(
       good.map((g) => ({ ...g, spaceId: d.spaceId, sectionId: d.sectionId, parentId: null })),
     );
+    ui.toast(t('Se importaron {n}.', { n: plural(good.length, 'acceso', 'accesos') }));
+    onClose();
   };
   return (
     <Modal
@@ -592,6 +617,7 @@ function ImportDialog({ d, onClose }: { d: Of<'import'>; onClose: () => void }) 
           onClose={onClose}
           label={good.length ? t('Importar {n}', { n: good.length }) : t('Importar')}
           disabled={!good.length}
+          loading={saving}
           icon={Download}
         />
       }

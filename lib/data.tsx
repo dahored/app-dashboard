@@ -85,11 +85,12 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<Data>(() => {
     const write = async (ops: Op[]) => {
       if (!backend.current || !ops.length) return;
-      try {
-        await backend.current.write(ops);
-      } catch {
-        setFailed('No se pudo guardar. Revisa las reglas de Firestore y tu conexion.');
-      }
+      // Firestore aplica el cambio en pantalla al instante, pero la promesa espera al servidor.
+      // Sin conexion esperaria para siempre: tras 3 s seguimos (se sincroniza al volver la red).
+      const saving = backend.current.write(ops).catch(() => {
+        setFailed('No se pudo guardar. Revisa las reglas de Firestore y tu conexión.');
+      });
+      await Promise.race([saving, new Promise((r) => setTimeout(r, 3000))]);
     };
     return {
       ready: loaded.spaces && loaded.sections && loaded.links,
