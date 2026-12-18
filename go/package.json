@@ -1,9 +1,0 @@
-{
-  "name": "cubby-go",
-  "private": true,
-  "type": "module",
-  "description": "Redireccion de los enlaces cortos de Cubby",
-  "dependencies": {
-    "@vercel/functions": "^4.0.5"
-  }
-}

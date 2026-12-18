@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+import { localityOfHost } from '@/lib/util';
 
 /*
   Logo de un sitio, sacado del propio sitio:
@@ -133,6 +134,12 @@ export async function GET(req: NextRequest) {
   }
   if (target.protocol !== 'http:' && target.protocol !== 'https:') {
     return new Response('URL no valida', { status: 400 });
+  }
+
+  // Publicado en internet (Vercel) no hay red local que leer: asi nadie usa esta ruta para
+  // asomarse a direcciones internas del servidor. Tus apps locales muestran su inicial.
+  if (process.env.VERCEL && localityOfHost(target.hostname)) {
+    return new Response(null, { status: 404, headers: { 'cache-control': 'public, max-age=86400' } });
   }
 
   // Dentro de Docker, "localhost" es el contenedor; los servicios del computador estan en host.docker.internal.

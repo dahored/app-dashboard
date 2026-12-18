@@ -1,7 +1,0 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    { "source": "/", "destination": "/api/go?code=" },
-    { "source": "/:code((?!api/).*)", "destination": "/api/go?code=:code" }
-  ]
-}
