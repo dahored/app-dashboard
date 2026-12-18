@@ -1273,6 +1273,11 @@ kbd {
   place-items: center;
 }
 
+.empty-page.full {
+  min-height: 100vh;
+  padding: 24px;
+}
+
 .empty-card {
   width: 100%;
   max-width: 680px;

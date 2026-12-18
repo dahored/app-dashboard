@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Check,
   Copy,
@@ -543,20 +544,16 @@ export default function ShortLinksPage() {
   const short = useShort();
   const t = useT();
   const { canShorten } = useAuth();
+  const router = useRouter();
   const [editing, setEditing] = useState<ShortLink | 'new' | null>(null);
   const clicks = useMemo(() => short.items.reduce((n, i) => n + (i.clicks ?? 0), 0), [short.items]);
 
-  if (!canShorten) {
-    return (
-      <div className="empty-page">
-        <div className="empty-card">
-          <QrCode size={32} />
-          <h1>{t('Enlaces cortos')}</h1>
-          <p>{t('Por ahora solo el administrador puede crear enlaces cortos y QR.')}</p>
-        </div>
-      </div>
-    );
-  }
+  // Guardia: quien no administra enlaces no entra a esta ruta ni escribiendo la URL.
+  // (Los datos ya estan protegidos por las reglas de Firestore; esto evita la pantalla.)
+  useEffect(() => {
+    if (!canShorten) router.replace('/');
+  }, [canShorten, router]);
+  if (!canShorten) return null;
 
   return (
     <div>
